@@ -264,11 +264,8 @@
 const LINKS = {
   // 설치 파일의 주소. 새 버전을 내면 v0.9.0과 파일 이름의 숫자를 함께 바꾼다
   download: "https://github.com/komovnproject/komovn/releases/download/v0.9.0/Komo-Setup-0.9.0.exe",
-  buy_ko: "",                         // 포스타입 판매 글의 주소(한국). 결제하면 글 안에서 제품 키를 본다
-  buy_other: "",                      // 디스코드 주소(그 밖의 나라). 메시지를 받으면 결제를 안내하고 제품 키를 보낸다
-  wise: "",                           // Wise 결제 링크(그 밖의 나라, 선택). 넣으면 "Wise로 결제 → 디스코드로 알리기" 순서로 안내한다
+  discord: "",                        // 디스코드 서버 초대 주소. 여기서 구매를 신청받고, 결제를 확인한 뒤 제품 키를 보낸다. 비워 두면 "판매를 준비하고 있습니다"로 보입니다
   contact: "",                        // X(트위터) 계정 주소. 비워 두면 보이지 않습니다
-  // 구매 주소 둘을 모두 비워 두면 "판매를 준비하고 있습니다"로 보입니다
 };
 // ────────────────────────────────────────────────────────────────────
 
@@ -298,9 +295,8 @@ const TEXT = {
     row_sell: "만든 게임의 판매·배포", yes: "가능",
     row_intro: "게임을 켤 때", intro_free: "‘Made with Komo’ 영상이 한 번 나옵니다", intro_key: "영상이 나오지 않습니다",
     row_updates: "업데이트", updates_free: "새 버전을 받아 그대로 씁니다", updates_key: "한 번 등록하면 새 버전에서도 유지됩니다",
-    buy_ko: "포스타입에서 구매", buy_other: "해외는 디스코드로", wise: "Wise로 결제", soon: "판매를 준비하고 있습니다.",
-    buy_how_wise: "한국에서는 포스타입에서 결제하면 글 안에서 제품 키를 바로 볼 수 있습니다. 그 밖의 나라에서는 Wise로 결제한 다음, 결제한 이름을 디스코드로 알려 주세요. 결제를 확인한 뒤 제품 키를 보내 드립니다. 받은 키는 Komo Hub 맨 아래의 ‘제품 키’ 칸에 넣고 ‘등록’을 누르면 됩니다.",
-    buy_how: "한국에서는 포스타입에서 결제하면 글 안에서 제품 키를 바로 볼 수 있습니다. 그 밖의 나라에서는 디스코드로 메시지를 보내 주세요. 결제 방법을 알려 드리고, 결제를 확인한 뒤 제품 키를 보내 드립니다. 받은 키는 Komo Hub 맨 아래의 ‘제품 키’ 칸에 넣고 ‘등록’을 누르면 됩니다.",
+    buy: "디스코드에서 구매", soon: "판매를 준비하고 있습니다.",
+    buy_how: "Komo 디스코드 서버에서 구매를 신청해 주세요. 결제 방법(한국은 계좌 입금, 그 밖의 나라는 Wise)을 알려 드리고, 결제를 확인한 뒤 제품 키를 보내 드립니다. 받은 키는 Komo Hub 맨 아래의 ‘제품 키’ 칸에 넣고 ‘등록’을 누르면 됩니다.",
     install_title: "설치할 때",
     ins1: "설치 파일을 실행합니다.",
     ins2: "파란 ‘Windows의 PC 보호’ 화면이 뜨면 ‘추가 정보’를 누른 다음 ‘실행’을 누릅니다. 아직 서명 인증서가 없는 프로그램이라 뜨는 화면입니다.",
@@ -334,9 +330,8 @@ const TEXT = {
     row_sell: "Selling and sharing your games", yes: "Allowed",
     row_intro: "When a game starts", intro_free: "The ‘Made with Komo’ video plays once", intro_key: "No video",
     row_updates: "Updates", updates_free: "Download the new version and keep going", updates_key: "Register once and it stays through new versions",
-    buy_ko: "Buy on Postype (Korea)", buy_other: "Buy through Discord", wise: "Pay with Wise", soon: "Sales are being prepared.",
-    buy_how_wise: "Pay with the Wise link, then send me a message on Discord with the name you paid under. I will send the product key once the payment is confirmed. Put the key in the ‘Product key’ box at the bottom of Komo Hub and press ‘Register’. (In Korea, pay on Postype and the key is shown in the post.)",
-    buy_how: "Send me a message on Discord. I will tell you how to pay, and send the product key once the payment is confirmed. Put the key in the ‘Product key’ box at the bottom of Komo Hub and press ‘Register’. (In Korea, pay on Postype and the key is shown in the post.)",
+    buy: "Buy on Discord", soon: "Sales are being prepared.",
+    buy_how: "Ask to buy on the Komo Discord server. I will tell you how to pay (Wise, or bank transfer in Korea) and send the product key once the payment is confirmed. Put the key in the ‘Product key’ box at the bottom of Komo Hub and press ‘Register’.",
     install_title: "When you install",
     ins1: "Run the installer.",
     ins2: "If the blue ‘Windows protected your PC’ screen appears, choose ‘More info’ and then ‘Run anyway’. It appears because the program does not have a signing certificate yet.",
@@ -370,9 +365,8 @@ const TEXT = {
     row_sell: "作ったゲームの販売・配布", yes: "できます",
     row_intro: "ゲームの起動時", intro_free: "「Made with Komo」の動画が一度流れます", intro_key: "動画は流れません",
     row_updates: "アップデート", updates_free: "新しいバージョンを入れてそのまま使えます", updates_key: "一度登録すれば、新しいバージョンでも残ります",
-    buy_ko: "ポスタイプで購入（韓国）", buy_other: "Discordで購入", wise: "Wiseで支払う", soon: "販売を準備しています。",
-    buy_how_wise: "Wiseのリンクでお支払いのあと、お支払いに使ったお名前をDiscordでお知らせください。入金を確認したあとプロダクトキーをお送りします。キーはKomo Hubの一番下の「プロダクトキー」欄に入れて「登録」を押します。（韓国ではポスタイプで決済すると、記事の中でキーを確認できます。）",
-    buy_how: "Discordでメッセージを送ってください。お支払い方法をご案内し、入金を確認したあとプロダクトキーをお送りします。キーはKomo Hubの一番下の「プロダクトキー」欄に入れて「登録」を押します。（韓国ではポスタイプで決済すると、記事の中でキーを確認できます。）",
+    buy: "Discordで購入", soon: "販売を準備しています。",
+    buy_how: "KomoのDiscordサーバーで購入をお申し込みください。お支払い方法（Wise、韓国は銀行振込）をご案内し、入金を確認したあとプロダクトキーをお送りします。キーはKomo Hubの一番下の「プロダクトキー」欄に入れて「登録」を押します。",
     install_title: "インストールするとき",
     ins1: "インストーラーを実行します。",
     ins2: "青い「WindowsによってPCが保護されました」の画面が出たら、「詳細情報」を押してから「実行」を押します。まだ署名の証明書がないプログラムなので出る画面です。",
@@ -402,14 +396,10 @@ function show(next) {
   document.querySelectorAll("[data-alt]").forEach(el => { el.alt = t[el.dataset.alt]; });
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   document.querySelectorAll("[data-download]").forEach(a => { a.href = LINKS.download; });
-  // 구매: 한국은 포스타입(결제하면 글에서 키를 본다), 그 밖은 디스코드로 연락. 주소가 아직 없으면 준비 중이라고 알린다
+  // 구매: 디스코드 서버 하나로 받는다. 주소가 아직 없으면 준비 중이라고 알린다
   const buy = document.getElementById("buy");
-  buy.replaceChildren();
-  const order = lang === "ko" ? ["buy_ko", "buy_other"] : ["wise", "buy_other"];
-  order.filter(k => LINKS[k]).forEach((k, i) => { buy.append(link(LINKS[k], t[k], i ? "button small plain" : "button small"), " "); });
-  if (!buy.childNodes.length) { const s = document.createElement("span"); s.className = "soon"; s.textContent = t.soon; buy.append(s); }
-  // Wise 링크가 있으면 "결제하고 디스코드로 알리기" 안내로 바꾼다
-  if (LINKS.wise) document.querySelector(".how").textContent = t.buy_how_wise;
+  if (LINKS.discord) buy.replaceChildren(link(LINKS.discord, t.buy, "button small"));
+  else { const soon = document.createElement("span"); soon.className = "soon"; soon.textContent = t.soon; buy.replaceChildren(soon); }
   const contact = document.getElementById("contact");
   contact.replaceChildren();
   if (LINKS.contact) contact.append(t.contact + " ", link(LINKS.contact, LINKS.contact.replace(/^https?:\/\//, "")));
