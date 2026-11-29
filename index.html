@@ -35,6 +35,10 @@
   html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.7; word-break: keep-all; }
   :lang(ja) body { word-break: normal; line-break: strict; }
+  /* 줄바꿈: 마지막 줄에 한두 낱말만 남지 않게. 줄 길이를 고르게 나눈다(여섯 줄이 넘는 긴 글은 브라우저가 그대로 둔다) */
+  h1, h2, h3, p, td, th, dt, dd, li, figcaption { text-wrap: balance; }
+  /* 일본어는 낱말 사이가 붙어 있어서, 문절(말 덩어리) 단위로 끊는다 */
+  :lang(ja) :is(h1, h2, h3, p, td, th, dt, dd, li, figcaption) { word-break: auto-phrase; }
   a { color: inherit; }
   :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
@@ -107,6 +111,7 @@
   .plans thead th { font-family: var(--display); font-size: 22px; border-bottom: 1.5px solid var(--ink); }
   .plans tbody th { font-weight: 400; color: var(--quiet); width: 34%; }
   .plans .buy { border-bottom: 0; padding-top: 22px; }
+  .button { white-space: nowrap; }
   .pay { margin-top: 10px; color: var(--quiet); font-size: 14px; }
   .how { margin-top: 26px; max-width: 46em; color: #2b3a4c; }
 
@@ -273,7 +278,7 @@ const LINKS = {
 const TEXT = {
   ko: {
     title: "Komo — 코딩 없이 만드는 비주얼 노벨",
-    h1: "그림과 글만 있으면,\n비주얼 노벨이 됩니다",
+    h1: "그림과 글만 있으면, 비주얼 노벨이 됩니다",
     lead: "Komo는 코딩을 하지 않는 사람을 위한 비주얼 노벨 제작 도구입니다. 그림을 레이어처럼 쌓아 화면을 만들고, 이야기는 한 줄씩 적습니다.",
     download: "Komo 0.9.0 내려받기", download_short: "내려받기", download_note: "Windows 10·11 · 42MB · 무료",
     layer_back: "배경", layer_person: "캐릭터", layer_box: "대사창", who: "코모", says: "화면은 이렇게 레이어를 쌓아서 만들어요.",
@@ -309,7 +314,7 @@ const TEXT = {
   },
   en: {
     title: "Komo — Make visual novels without code",
-    h1: "With your art and your words,\nyou have a visual novel",
+    h1: "With your art and your words, you have a visual novel",
     lead: "Komo is a visual novel maker for people who do not code. Build each screen by stacking pictures like layers, and write the story one line at a time.",
     download: "Download Komo 0.9.0", download_short: "Download", download_note: "Windows 10 and 11, 42 MB, free",
     layer_back: "Background", layer_person: "Character", layer_box: "Dialogue box", who: "Komo", says: "A screen is made by stacking layers like this.",
@@ -345,7 +350,7 @@ const TEXT = {
   },
   ja: {
     title: "Komo — コードなしで作るビジュアルノベル",
-    h1: "絵と文章があれば、\nビジュアルノベルに\nなります",
+    h1: "絵と文章があれば、\nビジュアルノベルになります",
     lead: "Komoは、コードを書かない人のためのビジュアルノベル制作ツールです。画像をレイヤーのように重ねて画面を作り、物語は一行ずつ書きます。",
     download: "Komo 0.9.0 をダウンロード", download_short: "ダウンロード", download_note: "Windows 10・11、42MB、無料",
     layer_back: "背景", layer_person: "キャラクター", layer_box: "セリフ枠", who: "コモ", says: "画面は、こうしてレイヤーを重ねて作ります。",
