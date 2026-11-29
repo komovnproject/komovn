@@ -191,7 +191,7 @@
         <li><h3 data-t="step3"></h3><p data-t="step3_text"></p></li>
       </ol>
       <figure class="shot">
-        <img src="assets/editor.png" width="1600" height="926" alt="" data-alt="shot_alt">
+        <img id="shot" src="assets/editor-ko.png" width="1600" height="926" alt="" data-alt="shot_alt">
         <figcaption data-t="shot_caption"></figcaption>
       </figure>
     </div>
@@ -280,7 +280,7 @@ const TEXT = {
     step1: "그림과 소리를 가져옵니다", step1_text: "배경, 캐릭터의 표정, 음악과 효과음을 끌어다 넣습니다. 캐릭터는 의상과 표정으로 정리합니다.",
     step2: "이야기를 한 줄씩 적습니다", step2_text: "대사, 등장, 배경 바꾸기, 선택지를 순서대로 놓습니다. 줄을 고르면 그 순간의 화면이 바로 보입니다.",
     step3: "게임으로 내보냅니다", step3_text: "버튼 하나로 실행 파일이 만들어집니다. 받는 사람은 Komo 없이 그 파일로 게임을 합니다.",
-    shot_alt: "Komo 에디터 화면", shot_caption: "에디터의 이야기 탭. 아래에서 줄을 고르면 위 무대에 그 장면이 나옵니다.",
+    shot_alt: "Komo 에디터 화면", shot_caption: "실제 에디터 화면입니다. 아래에서 줄을 고르면 위 무대에 그 장면이 나옵니다.",
     inside_title: "들어 있는 것",
     in1: "화면 꾸미기", in1_text: "타이틀, 대사창, 메뉴, 설정까지 모든 화면이 그림과 글자 레이어입니다. 자기 그림으로 바꾸면 됩니다.",
     in2: "변수와 조건", in2_text: "호감도, 이름, 가진 물건을 변수로 두고, 조건에 따라 이야기를 나눕니다.",
@@ -315,7 +315,7 @@ const TEXT = {
     step1: "Bring in pictures and sounds", step1_text: "Drop in backgrounds, character expressions, music and sound effects. Characters are organized by outfit and expression.",
     step2: "Write the story line by line", step2_text: "Place dialogue, entrances, background changes and choices in order. Select a line and you see the screen at that moment.",
     step3: "Export it as a game", step3_text: "One button makes a program file. Whoever receives it plays the game with that file, without Komo.",
-    shot_alt: "The Komo editor", shot_caption: "The Story tab of the editor. Select a line below and that scene appears on the stage above.",
+    shot_alt: "The Komo editor", shot_caption: "This is the real editor. Select a line below and that scene appears on the stage above.",
     inside_title: "What is inside",
     in1: "Screen design", in1_text: "Title, dialogue box, menus and settings are all picture and text layers. Replace them with your own art.",
     in2: "Variables and conditions", in2_text: "Keep affection, a name, or items as variables, and branch the story on conditions.",
@@ -350,7 +350,7 @@ const TEXT = {
     step1: "画像と音を取り込みます", step1_text: "背景、キャラクターの表情、音楽と効果音をドラッグして入れます。キャラクターは衣装と表情で整理します。",
     step2: "物語を一行ずつ書きます", step2_text: "セリフ、登場、背景の切り替え、選択肢を順番に置きます。行を選ぶと、その瞬間の画面がすぐ見えます。",
     step3: "ゲームとして書き出します", step3_text: "ボタン一つで実行ファイルができます。受け取った人は、Komoなしでそのファイルで遊べます。",
-    shot_alt: "Komoのエディター", shot_caption: "エディターのストーリータブ。下で行を選ぶと、上の舞台にその場面が出ます。",
+    shot_alt: "Komoのエディター", shot_caption: "実際のエディター画面です。下で行を選ぶと、上の舞台にその場面が出ます。",
     inside_title: "入っているもの",
     in1: "画面づくり", in1_text: "タイトル、セリフ枠、メニュー、設定まで、すべての画面が画像と文字のレイヤーです。自分の絵に差し替えられます。",
     in2: "変数と条件", in2_text: "好感度、名前、持ち物を変数にして、条件で物語を分けます。",
@@ -395,6 +395,8 @@ function show(next) {
   document.querySelectorAll("[data-alt]").forEach(el => { el.alt = t[el.dataset.alt]; });
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   document.querySelectorAll("[data-download]").forEach(a => { a.href = LINKS.download; });
+  // 에디터 그림도 고른 언어의 것으로
+  document.getElementById("shot").src = "assets/editor-" + lang + ".png";
   // 구매: 디스코드 서버 하나로 받는다. 주소가 아직 없으면 준비 중이라고 알린다
   const buy = document.getElementById("buy");
   if (LINKS.discord) buy.replaceChildren(link(LINKS.discord, t.buy, "button small"));
