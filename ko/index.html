@@ -473,7 +473,10 @@ try { saved = localStorage.getItem("komo-lang"); } catch (e) {}
 // 언어별 주소(/ko/ 등)에서는 그 언어로 보여 준다.
 // 맨 위 주소로 들어오면 전에 고른 언어 → 브라우저의 언어 순으로 정해 그 언어의 주소로 보낸다
 const here = location.pathname.split("/")[1];
+const asked = new URLSearchParams(location.search).get("lang");
 if (TEXT[here]) show(here);
+// 예전 주소(?lang=ko)는 그 자리에서 보여 준다: 브라우저에 남은 예전 /ko/ 페이지가 여기로 넘기므로, 다시 넘기면 끝없이 돈다
+else if (TEXT[asked]) show(asked);
 else {
   const want = saved || (navigator.language || "en").slice(0, 2);
   location.replace("/" + (TEXT[want] ? want : "en") + "/" + location.hash);
