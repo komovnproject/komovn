@@ -531,6 +531,9 @@ document.querySelectorAll("[data-lang]").forEach(b => {
   };
 });
 function changed() {
+  // 메시지를 고치는 중이면 바꾼 것(글, 보낸 사람, 시간, 사진, 읽음 표시)이 그 자리에서 바로 폰 화면에 보인다
+  const d = state.draft;
+  if (d.edit !== null && state.messages[d.edit]) state.messages[d.edit] = { side: d.side, time: d.time || "00:00", text: d.text, photo: d.photo, read: d.read !== false };
   for (const f of Object.keys(state.fontFiles)) if (!Object.values(state.type).some(t => t.font === f)) delete state.fontFiles[f]; // 안 쓰는 글꼴 파일은 버린다
   refresh(); clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { db?.transaction("s", "readwrite").objectStore("s").put(state, "chat"); } catch {} }, 200); }
 
@@ -579,8 +582,8 @@ $("sideIn").onclick = () => { state.draft.side = "in"; changed(); };
 $("sideOut").onclick = () => { state.draft.side = "out"; changed(); };
 // 다음에 쓸 메시지의 읽음 표시: 바로 앞이 내 메시지면(이어서 보내는 것이면) 아직 안 읽은 것이 기본이다
 const resetDraft = () => { const { side, time } = state.draft; state.draft = { ...newDraft(), side, time, read: state.messages.at(-1)?.side !== "out" }; };
-function startEdit(i) { state.draft = { ...state.messages[i], edit: i }; changed(); $("text").focus(); }
-$("cancel").onclick = () => { resetDraft(); changed(); };
+function startEdit(i) { state.draft = { ...state.messages[i], edit: i, before: { ...state.messages[i] } }; changed(); $("text").focus(); } // before: 고치기를 그만두면 돌아갈 원래 메시지
+$("cancel").onclick = () => { const d = state.draft; if (d.edit !== null && d.before) state.messages[d.edit] = d.before; resetDraft(); changed(); };
 $("del").onclick = () => { state.messages.splice(state.draft.edit, 1); resetDraft(); changed(); toast("메시지를 지웠습니다."); };
 $("add").onclick = () => {
   const d = state.draft;
