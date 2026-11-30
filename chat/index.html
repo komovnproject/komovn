@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>챗 화면 에디터 — Komo</title>
+<meta name="description" content="휴대폰 채팅 화면을 원하는 디자인으로 만들어 그림으로 저장하거나 Komo 게임에 넣습니다.">
+<link rel="canonical" href="https://komovn.com/ko/chat/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://komovn.com/ko/chat/">
+<meta property="og:title" content="챗 화면 에디터 — Komo">
+<meta property="og:description" content="휴대폰 채팅 화면을 원하는 디자인으로 만들어 그림으로 저장하거나 Komo 게임에 넣습니다.">
+<meta property="og:image" content="https://komovn.com/assets/thumb-ko.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-jp-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&display=swap">
+<style>
+  :root { --paper: #eef2f6; --ink: #131b26; --blue: #2e8bf0; --wash: #d5e5f8; --line: #c6d1dd; --quiet: #536376;
+    --body: "Pretendard JP", "Pretendard", "Malgun Gothic", "Yu Gothic UI", system-ui, sans-serif; --display: "Nanum Myeongjo", "Batang", serif; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.6; word-break: keep-all; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+
+  /* 맨 위: Komo 사이트의 머리글과 같은 모양 */
+  .top { flex: none; display: flex; align-items: center; gap: 20px; padding: 18px 28px; border-bottom: 1.5px solid var(--ink); }
+  .brand { font-weight: 700; font-size: 20px; text-decoration: none; }
+  .top h1 { font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: -0.01em; margin: 0 auto 0 0; }
+  .button { display: inline-block; font-weight: 700; background: var(--ink); color: #fff; padding: 9px 16px; border-radius: 10px; border: 0; white-space: nowrap; }
+  .button:hover { background: #1e2c3f; }
+  .button.plain { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .button.plain:hover { background: #fff; }
+  .button.light { font-weight: 600; font-size: 14px; padding: 6px 12px; border-radius: 8px; background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .button.light:hover { background: var(--paper); }
+  .button.wide { width: 100%; padding: 12px 16px; }
+  .link { border: 0; background: none; padding: 0; color: var(--quiet); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* 가운데는 그대로 있고, 왼쪽·오른쪽 칸은 내용이 넘칠 때만 그 칸 안에서 넘어간다(스크롤 막대는 그리지 않는다) */
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(270px, 340px) minmax(280px, 1fr) minmax(270px, 340px); gap: 24px; padding: 24px 28px; align-items: start; }
+  .panel { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; background: #fff; border-radius: 10px; border: 1px solid var(--line); padding: 0 20px 18px; }
+  .panel::-webkit-scrollbar { display: none; }
+  .panel h2, .fold > summary { font-family: var(--display); font-weight: 800; font-size: 19px; letter-spacing: -0.01em; margin: 0; padding: 16px 0 10px; }
+  .panel h2:not(:first-child), .fold:not(:first-child) { border-top: 1px solid var(--line); margin-top: 16px; }
+  .fold > summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; }
+  .fold > summary::-webkit-details-marker { display: none; }
+  .fold > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(-45deg); transition: transform .15s; margin-right: 4px; }
+  .fold[open] > summary::after { transform: rotate(45deg); }
+  .fold:not([open]) > summary { padding-bottom: 0; }
+  .panel h3 { font-size: 14px; font-weight: 700; margin: 16px 0 4px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 38px; font-size: 14px; color: #2b3a4c; }
+  .row > span { flex: none; }
+  .row input[type=text], .row input[type=date], .row input[type=time], .row select { height: 34px; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 0 8px; min-width: 0; width: 60%; color: var(--ink); }
+  .row input[type=color] { width: 44px; height: 30px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .row input[type=range] { width: 55%; accent-color: var(--ink); }
+  .row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--ink); }
+  .note { font-size: 14px; color: var(--quiet); margin: 8px 0 0; }
+  .pair { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+
+  .who { display: flex; gap: 2px; width: 60%; }
+  .who button { flex: 1; font-size: 14px; background: none; border: 0; height: 32px; border-radius: 6px; color: var(--quiet); }
+  .who button[aria-pressed=true] { color: var(--ink); font-weight: 700; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+  textarea { width: 100%; min-height: 74px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: #fff; margin: 6px 0; display: block; }
+  #thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; }
+  #list { list-style: none; margin: 0; padding: 0; }
+  #list button { display: block; width: 100%; text-align: left; border: 0; border-radius: 6px; background: none; padding: 6px 8px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #list button:hover, #list button[aria-current=true] { background: var(--wash); }
+  #list b { font-weight: 700; margin-right: 6px; }
+
+  .stage { display: grid; justify-items: center; gap: 12px; }
+  #view canvas { display: block; cursor: pointer; width: auto; max-width: 100%; max-height: calc(100dvh - 176px); }
+  .stage p { margin: 0; font-size: 14px; color: var(--quiet); text-align: center; }
+
+  .picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pick { border: 0; box-shadow: inset 0 0 0 1px var(--line); border-radius: 10px; background: #fff; padding: 6px 6px 4px; font-size: 13px; font-weight: 600; }
+  .pick[aria-pressed=true] { box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .pick i { display: block; height: 46px; border-radius: 6px; margin-bottom: 4px; position: relative; overflow: hidden; border: 1px solid #0001; }
+  .pick i::before, .pick i::after { content: ""; position: absolute; height: 12px; border-radius: var(--r); }
+  .pick i::before { left: 7px; top: 8px; width: 46%; background: var(--o); }
+  .pick i::after { right: 7px; bottom: 8px; width: 38%; background: var(--m); }
+  .pick.phone i { background: var(--paper); display: grid; place-items: center; }
+  .pick.phone i::before { position: static; width: 20px; height: 38px; background: #fff; border: 3px solid var(--c, #222); border-radius: var(--r); }
+  .pick.phone i::after { display: none; }
+
+  dialog { width: min(480px, 92vw); border: 0; box-shadow: inset 0 0 0 1px var(--line), 0 40px 70px -40px rgba(19, 27, 38, .6); border-radius: 10px; padding: 24px 26px; color: var(--ink); }
+  dialog::backdrop { background: #131b2666; }
+  dialog h2 { font-family: var(--display); font-weight: 800; font-size: 22px; margin: 0 0 10px; }
+  dialog ol { padding-left: 1.3em; margin: 0 0 12px; }
+  dialog li { margin-bottom: 8px; }
+  dialog li::marker { font-weight: 700; color: var(--blue); }
+  #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .15s; pointer-events: none; max-width: 92vw; }
+  #toast.on { opacity: 1; }
+
+  /* 좁은 화면에서는 칸을 위아래로 쌓고 페이지 전체를 넘긴다 */
+  @media (max-width: 900px) {
+    body { height: auto; overflow: visible; display: block; }
+    .top { flex-wrap: wrap; gap: 10px 16px; padding: 14px 18px; }
+    main { grid-template-columns: 1fr; padding: 18px; }
+    .stage { grid-row: 1; }
+    .panel { max-height: none; }
+    #view canvas { max-height: 80vh; }
+  }
+  @media (prefers-reduced-motion: reduce) { .fold > summary::after { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">Komo</a>
+  <h1>챗 화면 에디터</h1>
+  <button class="button plain" id="savePng">그림(PNG)으로 저장</button>
+  <button class="button" id="saveKomo">Komo용으로 저장</button>
+</header>
+<main>
+  <section class="panel" aria-label="대화">
+    <h2>대화</h2>
+    <label class="row"><span>상대 이름</span><input type="text" id="name" maxlength="30"></label>
+    <label class="row"><span>날짜</span><input type="date" id="date"></label>
+    <div class="pair"><button class="button light" id="profileBtn">상대 프로필 그림 고르기</button><button class="link" id="profileOff" hidden>기본 그림으로</button></div>
+    <input type="file" accept="image/*" id="profileFile" hidden>
+
+    <h2 id="writeTitle">메시지 쓰기</h2>
+    <div class="row"><span>보낸 사람</span><div class="who"><button id="sideIn">상대</button><button id="sideOut">나</button></div></div>
+    <label class="row"><span>보낸 시간</span><input type="time" id="time"></label>
+    <textarea id="text" placeholder="메시지를 적으세요" aria-label="메시지"></textarea>
+    <div class="pair"><button class="button light" id="photoBtn">사진 넣기</button><img id="thumb" alt="" hidden><button class="link" id="photoOff" hidden>사진 빼기</button></div>
+    <input type="file" accept="image/*" id="photoFile" hidden>
+    <div class="pair"><button class="button wide" id="add">메시지 넣기</button></div>
+    <div class="pair"><button class="link" id="cancel" hidden>고치기 그만두기</button><button class="link" id="del" hidden>이 메시지 지우기</button></div>
+
+    <h2>넣은 메시지</h2>
+    <ol id="list"></ol>
+    <div class="pair"><button class="link" id="clear">모두 지우고 새로 시작</button></div>
+  </section>
+
+  <section class="stage" aria-label="미리 보기">
+    <div id="view" class="whole"><canvas id="canvas" aria-label="채팅 화면 미리 보기"></canvas></div>
+    <p>말풍선을 누르면 그 메시지를 고칠 수 있습니다.</p>
+  </section>
+
+  <section class="panel" aria-label="디자인">
+    <details class="fold" open>
+      <summary>채팅 디자인</summary>
+      <div class="picks" id="presets"></div>
+      <p class="note">고른 안에서 아래 항목을 바꾸면 "내 디자인"이 됩니다.</p>
+      <div id="look"></div>
+    </details>
+    <details class="fold" open>
+      <summary>글자</summary>
+      <label class="row"><span>한번에 바꾸기</span><select id="fontAll"></select></label>
+      <div class="pair"><button class="button light" id="fontBtn">내 글꼴 파일 고르기</button></div>
+      <input type="file" accept=".ttf,.otf" id="fontFile" hidden>
+      <div id="type"></div>
+    </details>
+    <details class="fold" open>
+      <summary>폰 테두리</summary>
+      <div class="picks" id="frames"></div>
+      <div id="frameLook"></div>
+    </details>
+  </section>
+</main>
+
+<dialog id="how">
+  <h2>Komo에서 쓰는 방법</h2>
+  <ol>
+    <li>에디터의 "기능 패키지" 탭에서 방금 받은 파일을 들입니다. "휴대폰 대화" 화면과 "메시지" 목록 변수가 생깁니다.</li>
+    <li>이야기에서 "변수 바꾸기"로 "메시지"에 글을 "넣기" 하면 말풍선이 한 줄씩 늘어납니다. 종류에 "나" 또는 "상대"를 적으면 그쪽 말풍선으로 나옵니다.</li>
+    <li>"화면 띄우기"로 "휴대폰 대화"를 띄웁니다. 화면 아무 곳이나(또는 왼쪽 위 화살표를) 누르면 이야기로 돌아갑니다.</li>
+  </ol>
+  <p class="note">여기서 적은 대화는 담기지 않고 디자인만 담깁니다. 상대 이름은 글자 레이어라서 Komo의 화면 편집에서 고칠 수 있습니다. Komo 0.9.2부터는 말풍선이 글 길이에 맞게 줄고 늘어납니다(그 전의 Komo에서는 크기가 모두 같습니다). 시간과 사진은 나오지 않습니다.</p>
+  <div class="pair" style="justify-content:flex-end"><button class="button" id="howOk">확인</button></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ── 언어: 주소가 /en/chat/ · /ja/chat/ 이면 그 언어, 아니면 한국어. 글은 한국어를 열쇠로 번역표에서 찾는다 ──
+const LANG = ["en", "ja"].includes(location.pathname.split("/")[1]) ? location.pathname.split("/")[1] : "ko";
+const WORDS = { "챗 화면 에디터": [ "Chat Screen Editor", "チャット画面エディター" ], "그림(PNG)으로 저장": [ "Save as picture (PNG)", "画像(PNG)で保存" ], "Komo용으로 저장": [ "Save for Komo", "Komo用に保存" ], "대화": [ "Conversation", "会話" ], "상대 이름": [ "Their name", "相手の名前" ], "날짜": [ "Date", "日付" ], "상대 프로필 그림 고르기": [ "Choose their profile picture", "相手のプロフィール画像を選ぶ" ], "기본 그림으로": [ "Use the default picture", "初期の画像に戻す" ], "메시지 쓰기": [ "Write a message", "メッセージを書く" ], "메시지 고치기": [ "Edit the message", "メッセージを直す" ], "보낸 사람": [ "Sender", "送った人" ], "상대": [ "Them", "相手" ], "나": [ "Me", "自分" ], "보낸 시간": [ "Time sent", "送った時刻" ], "메시지를 적으세요": [ "Write the message here", "メッセージを書いてください" ], "메시지": [ "Message", "メッセージ" ], "사진 넣기": [ "Add a photo", "写真を入れる" ], "사진 빼기": [ "Remove the photo", "写真を外す" ], "메시지 넣기": [ "Add the message", "メッセージを入れる" ], "고친 대로 바꾸기": [ "Apply the changes", "直した内容にする" ], "고치기 그만두기": [ "Stop editing", "直すのをやめる" ], "이 메시지 지우기": [ "Delete this message", "このメッセージを消す" ], "넣은 메시지": [ "Messages", "入れたメッセージ" ], "모두 지우고 새로 시작": [ "Clear all and start over", "すべて消して最初から" ], "미리 보기": [ "Preview", "プレビュー" ], "채팅 화면 미리 보기": [ "Preview of the chat screen", "チャット画面のプレビュー" ], "말풍선을 누르면 그 메시지를 고칠 수 있습니다.": [ "Click a bubble to edit that message.", "吹き出しを押すと、そのメッセージを直せます。" ], "디자인": [ "Design", "デザイン" ], "채팅 디자인": [ "Chat design", "チャットのデザイン" ], "고른 안에서 아래 항목을 바꾸면 \"내 디자인\"이 됩니다.": [ "Change anything below and the chosen design becomes \"My design\".", "選んだ案から下の項目を変えると「自分のデザイン」になります。" ], "글자": [ "Text", "文字" ], "한번에 바꾸기": [ "Change all at once", "まとめて変える" ], "내 글꼴 파일 고르기": [ "Choose my font file", "自分のフォントファイルを選ぶ" ], "폰 테두리": [ "Phone frame", "スマホの枠" ], "Komo에서 쓰는 방법": [ "How to use it in Komo", "Komoでの使い方" ], "확인": [ "OK", "OK" ], "에디터의 \"기능 패키지\" 탭에서 방금 받은 파일을 들입니다. \"휴대폰 대화\" 화면과 \"메시지\" 목록 변수가 생깁니다.": [ "In the editor's \"Feature packs\" tab, bring in the file you just saved. You get a \"Phone chat\" screen and a \"Message\" list variable.", "エディターの「機能パック」タブで、いま保存したファイルを取り込みます。「スマホの会話」画面と「メッセージ」リスト変数ができます。" ], "이야기에서 \"변수 바꾸기\"로 \"메시지\"에 글을 \"넣기\" 하면 말풍선이 한 줄씩 늘어납니다. 종류에 \"나\" 또는 \"상대\"를 적으면 그쪽 말풍선으로 나옵니다.": [ "In the story, use \"Change a variable\" to \"Put in\" text to \"Message\", and a bubble is added. Write \"Me\" or \"Them\" as the kind to choose whose bubble it is.", "物語で「変数を変える」を使い、「メッセージ」に文を「入れる」と吹き出しが一つ増えます。種類に「自分」か「相手」と書くと、その側の吹き出しになります。" ], "\"화면 띄우기\"로 \"휴대폰 대화\"를 띄웁니다. 화면 아무 곳이나(또는 왼쪽 위 화살표를) 누르면 이야기로 돌아갑니다.": [ "Use \"Show a screen\" to show \"Phone chat\". Click anywhere (or the arrow at the top left) to go back to the story.", "「画面を表示」で「スマホの会話」を出します。画面のどこか(または左上の矢印)を押すと物語に戻ります。" ], "여기서 적은 대화는 담기지 않고 디자인만 담깁니다. 상대 이름은 글자 레이어라서 Komo의 화면 편집에서 고칠 수 있습니다. Komo 0.9.2부터는 말풍선이 글 길이에 맞게 줄고 늘어납니다(그 전의 Komo에서는 크기가 모두 같습니다). 시간과 사진은 나오지 않습니다.": [ "The conversation you wrote here is not saved in the file, only the design. Their name is a text layer, so you can change it in Komo's screen editor. From Komo 0.9.2 the bubbles shrink and grow to fit the text (older versions show them all the same size). Times and photos do not appear.", "ここで書いた会話は入らず、デザインだけが入ります。相手の名前は文字レイヤーなので、Komoの画面編集で直せます。Komo 0.9.2から、吹き出しは文の長さに合わせて縮み、伸びます(それより前のKomoでは大きさがすべて同じです)。時刻と写真は出ません。" ], "배경": [ "Background", "背景" ], "배경색": [ "Background color", "背景の色" ], "위쪽 줄": [ "Top bar", "上のバー" ], "바탕색": [ "Bar color", "バーの色" ], "글자색": [ "Text color", "文字の色" ], "이름 자리": [ "Name position", "名前の位置" ], "왼쪽": [ "Left", "左" ], "가운데": [ "Center", "中央" ], "내 말풍선": [ "My bubble", "自分の吹き出し" ], "색": [ "Color", "色" ], "아래로 갈수록 다른 색": [ "Fade to another color", "下に向かって別の色" ], "아래쪽 색": [ "Bottom color", "下の色" ], "상대 말풍선": [ "Their bubble", "相手の吹き出し" ], "프로필 그림": [ "Profile picture", "プロフィール画像" ], "없음": [ "None", "なし" ], "동그라미": [ "Circle", "丸" ], "둥근 네모": [ "Rounded square", "角丸の四角" ], "이름 보이기": [ "Show the name", "名前を表示" ], "말풍선 모양": [ "Bubble shape", "吹き出しの形" ], "둥글기": [ "Roundness", "丸み" ], "꼬리": [ "Tail", "しっぽ" ], "시간": [ "Time", "時刻" ], "자리": [ "Position", "位置" ], "말풍선 옆": [ "Beside the bubble", "吹き出しの横" ], "말풍선 아래": [ "Below the bubble", "吹き出しの下" ], "말풍선 안": [ "Inside the bubble", "吹き出しの中" ], "안 보이기": [ "Hidden", "表示しない" ], "읽음 표시": [ "Read mark", "既読の印" ], "읽음": [ "Read", "既読" ], "{}안": [ "Design {}", "{}案" ], "내 디자인": [ "My design", "自分のデザイン" ], "배경 그림 고르기": [ "Choose a background picture", "背景の画像を選ぶ" ], "내 말풍선 그림 고르기": [ "Choose my bubble picture", "自分の吹き出しの画像を選ぶ" ], "상대 말풍선 그림 고르기": [ "Choose their bubble picture", "相手の吹き出しの画像を選ぶ" ], "테두리 그림 고르기": [ "Choose a frame picture", "枠の画像を選ぶ" ], "그림 빼기": [ "Remove the picture", "画像を外す" ], "화면 자리가 비어 있는(투명한) PNG를 올리세요. 두께로 화면이 그 자리에 맞게 조절합니다.": [ "Use a PNG whose screen area is empty (transparent). Adjust Thickness until the screen fits that area.", "画面の部分が空いている(透明な)PNGを選んでください。太さで、画面がその部分に合うように調整します。" ], "내 채팅 글자": [ "My chat text", "自分のチャットの文字" ], "상대 채팅 글자": [ "Their chat text", "相手のチャットの文字" ], "이름 글자": [ "Name text", "名前の文字" ], "글꼴": [ "Font", "フォント" ], "크기": [ "Size", "大きさ" ], "기본 글꼴": [ "Default font", "初期のフォント" ], "내 파일: ": [ "My file: ", "自分のファイル: " ], "따로 정했습니다": [ "Set separately", "別々に設定" ], "고운돋움": [ "Gowun Dodum (Korean)", "Gowun Dodum(韓国語)" ], "고운바탕": [ "Gowun Batang (Korean)", "Gowun Batang(韓国語)" ], "나눔고딕": [ "Nanum Gothic (Korean)", "Nanum Gothic(韓国語)" ], "나눔명조": [ "Nanum Myeongjo (Korean)", "Nanum Myeongjo(韓国語)" ], "주아": [ "Jua (Korean)", "Jua(韓国語)" ], "개구": [ "Gaegu (Korean)", "Gaegu(韓国語)" ], "젠 마루 고딕 (일본어)": [ "Zen Maru Gothic (Japanese)", "Zen丸ゴシック" ], "유세이 매직 (일본어)": [ "Yusei Magic (Japanese)", "油性マジック" ], "둥근 폰": [ "Rounded phone", "丸いスマホ" ], "각진 폰": [ "Flat phone", "角ばったスマホ" ], "테두리 없음": [ "No frame", "枠なし" ], "모서리 둥글기": [ "Corner roundness", "角の丸み" ], "두께": [ "Thickness", "太さ" ], "카메라": [ "Camera", "カメラ" ], "알약": [ "Pill", "ピル型" ], "점": [ "Dot", "点" ], "노치": [ "Notch", "ノッチ" ], "[사진] ": [ "[Photo] ", "[写真] " ], "메시지를 적거나 사진을 넣어 주세요.": [ "Write a message or add a photo.", "メッセージを書くか、写真を入れてください。" ], "메시지를 지웠습니다.": [ "The message was deleted.", "メッセージを消しました。" ], "넣은 메시지를 모두 지울까요? 필요한 화면은 먼저 저장해 주세요.": [ "Delete all the messages? Save the screen first if you need it.", "入れたメッセージをすべて消しますか? 必要な画面は先に保存してください。" ], "그림을 만들지 못했습니다.": [ "The picture could not be made.", "画像を作れませんでした。" ], "Komo용 파일을 만들지 못했습니다.": [ "The file for Komo could not be made.", "Komo用のファイルを作れませんでした。" ], "글꼴을 받아 오지 못했습니다. 잠시 뒤에 다시 골라 주세요.": [ "The font could not be loaded. Choose it again in a moment.", "フォントを読み込めませんでした。少ししてからもう一度選んでください。" ], "이 글꼴 파일은 읽을 수 없습니다. TTF나 OTF 파일을 골라 주세요.": [ "This font file cannot be read. Choose a TTF or OTF file.", "このフォントファイルは読めません。TTFかOTFのファイルを選んでください。" ], "이 파일은 열 수 없습니다. PNG 그림을 골라 주세요.": [ "This file cannot be opened. Choose a PNG picture.", "このファイルは開けません。PNGの画像を選んでください。" ], "이 파일은 열 수 없습니다. 다른 그림을 골라 주세요.": [ "This file cannot be opened. Choose another picture.", "このファイルは開けません。別の画像を選んでください。" ], "채팅-": [ "chat-", "チャット-" ], "글": [ "Text", "文" ], "말풍선": [ "Bubble", "吹き出し" ], "돌아가기": [ "Back", "もどる" ], "대화 줄": [ "Chat row", "会話の行" ], "대화가 보이는 범위": [ "Chat area", "会話が見える範囲" ], "폰 화면": [ "Phone screen", "スマホの画面" ], "아무 곳이나 눌러 돌아가기": [ "Click anywhere to go back", "どこでも押してもどる" ], "채팅 화면": [ "Chat screen", "チャット画面" ], "휴대폰 대화": [ "Phone chat", "スマホの会話" ] };
+const T = s => LANG === "ko" ? s : WORDS[s]?.[LANG === "en" ? 0 : 1] ?? s;
+// 처음 보이는 견본 대화
+const SAMPLE = {
+  ko: ["서윤", "주말에 바다 보러 갈래?", "좋아! 어디로 갈까?", "등대 있는 데로 가자. 스케치북 챙겨 와", "응, 토요일에 봐"],
+  en: ["Mina", "Want to go see the sea this weekend?", "Yes! Where should we go?", "Somewhere with a lighthouse. Bring your sketchbook", "OK, see you Saturday"],
+  ja: ["ゆい", "週末、海を見に行かない?", "いいね! どこに行く?", "灯台のあるところにしよう。スケッチブック持ってきて", "うん、土曜日にね"],
+}[LANG];
+// 페이지에 적어 둔 글(글자, 안내 글, 이름표)을 그 언어로 바꾼다
+if (LANG !== "ko") {
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) { const k = n.nodeValue.trim(); if (k && WORDS[k]) n.nodeValue = T(k); }
+  for (const el of document.querySelectorAll("[placeholder], [aria-label]")) for (const a of ["placeholder", "aria-label"]) if (el.hasAttribute(a)) el.setAttribute(a, T(el.getAttribute(a)));
+}
+document.querySelector(".brand").href = "/" + LANG + "/";
+
+// 폰 화면은 가로 390 × 세로 845(9:19.5) 칸으로 그린다. 대화가 길면 마지막 메시지가 보이게 위로 민다
+const W = 390, PHONE_H = 845, FOOT = 60; // 폰 화면은 9:19.5로 고정
+const $ = id => document.getElementById(id);
+
+// 채팅 디자인 다섯 안. "내 디자인"은 이 항목들을 직접 고친 것
+const PRESETS = {
+  A: { bg: "#bfd3d0", bgImage: null, bar: "#bfd3d0", barInk: "#1d2a2c", nameAlign: "left", mine: "#ffc978", grad: false, mine2: "#ff9d6c", mineInk: "#2a2118", other: "#ffffff", otherInk: "#1f2730", radius: 11, tail: true, avatar: "squircle", showName: true, time: "side", read: "" },
+  B: { bg: "#ffffff", bgImage: null, bar: "#f6f6f9", barInk: "#17171c", nameAlign: "center", mine: "#5b54e6", grad: false, mine2: "#8f4fe0", mineInk: "#ffffff", other: "#ebebf0", otherInk: "#17171c", radius: 19, tail: false, avatar: "none", showName: false, time: "below", read: "" },
+  C: { bg: "#ece6da", bgImage: null, bar: "#3f5873", barInk: "#ffffff", nameAlign: "left", mine: "#d3e4f6", grad: false, mine2: "#b7d0ee", mineInk: "#1a2532", other: "#ffffff", otherInk: "#1a2532", radius: 8, tail: true, avatar: "none", showName: false, time: "in", read: "✓✓" },
+  D: { bg: "#ffffff", bgImage: null, bar: "#ffffff", barInk: "#16181d", nameAlign: "left", mine: "#17b6a4", grad: true, mine2: "#2d7fe2", mineInk: "#ffffff", other: "#eff1f4", otherInk: "#16181d", radius: 20, tail: false, avatar: "round", showName: false, time: "none", read: "" },
+  E: { bg: "#dccbbb", bgImage: null, bar: "#dccbbb", barInk: "#2b211a", nameAlign: "left", mine: "#bfe6c9", grad: false, mine2: "#9fd6b0", mineInk: "#1c2a20", other: "#fffdf8", otherInk: "#2b211a", radius: 17, tail: true, avatar: "round", showName: true, time: "side", read: "읽음" },
+};
+const LOOK = [
+  ["배경", [["bg", "color", "배경색"]]],
+  ["위쪽 줄", [["bar", "color", "바탕색"], ["barInk", "color", "글자색"], ["nameAlign", "select", "이름 자리", { left: "왼쪽", center: "가운데" }]]],
+  ["내 말풍선", [["mine", "color", "색"], ["mineInk", "color", "글자색"], ["grad", "check", "아래로 갈수록 다른 색"], ["mine2", "color", "아래쪽 색"]]],
+  ["상대 말풍선", [["other", "color", "색"], ["otherInk", "color", "글자색"], ["avatar", "select", "프로필 그림", { none: "없음", round: "동그라미", squircle: "둥근 네모" }], ["showName", "check", "이름 보이기"]]],
+  ["말풍선 모양", [["radius", "range", "둥글기", [2, 22]], ["tail", "check", "꼬리"]]],
+  ["시간", [["time", "select", "자리", { side: "말풍선 옆", below: "말풍선 아래", in: "말풍선 안", none: "안 보이기" }], ["read", "select", "읽음 표시", { "": "없음", "읽음": "읽음", "✓✓": "✓✓" }]]],
+];
+// 폰 테두리. "내 디자인"은 색·둥글기·두께·카메라를 직접 고친 것
+const FRAMES = {
+  round: { name: "둥근 폰", color: "#1d1f25", radius: 46, bezel: 11, camera: "island" },
+  flat: { name: "각진 폰", color: "#0d0e11", radius: 26, bezel: 7, camera: "hole" },
+  custom: { name: "내 디자인" },
+  none: { name: "테두리 없음" },
+};
+// 고를 수 있는 글꼴(fonts 폴더의 파일 → 보이는 이름). 모두 SIL Open Font License라 Komo용 파일에 함께 담아도 된다
+const FONTS = { "GowunDodum-Regular.ttf": "고운돋움", "GowunBatang-Regular.ttf": "고운바탕", "NanumGothic-Regular.ttf": "나눔고딕", "NanumMyeongjo-Regular.ttf": "나눔명조", "Jua-Regular.ttf": "주아", "Gaegu-Regular.ttf": "개구", "ZenMaruGothic-Regular.ttf": "젠 마루 고딕 (일본어)", "YuseiMagic-Regular.ttf": "유세이 매직 (일본어)" };
+const FRAME_LOOK =[["", [["color", "color", "색"], ["radius", "range", "모서리 둥글기", [0, 56]], ["bezel", "range", "두께", [4, 40]], ["camera", "select", "카메라", { none: "없음", island: "알약", hole: "점", notch: "노치" }]]]];
+
+const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"); };
+const newDraft = () => ({ side: "in", time: "14:30", text: "", photo: null, edit: null });
+let state = {
+  preset: "A", custom: { ...PRESETS.A }, frameKind: "round", frameCustom: { color: "#c9b8a6", radius: 38, bezel: 12, camera: "hole" },
+  fontFiles: {}, type: { mine: { font: "", size: 16 }, other: { font: "", size: 16 }, name: { font: "", size: 13 } }, name: SAMPLE[0], date: today(), profile: null, draft: newDraft(),
+  messages: [
+    { side: "in", time: "14:24", text: SAMPLE[1], photo: null },
+    { side: "out", time: "14:25", text: SAMPLE[2], photo: null },
+    { side: "in", time: "14:26", text: SAMPLE[3], photo: null },
+    { side: "out", time: "14:28", text: SAMPLE[4], photo: null },
+  ],
+};
+const design = () => state.preset === "custom" ? state.custom : PRESETS[state.preset];
+const pics = new Map();
+const frame = () => state.frameKind === "none" ? null : state.frameKind === "custom" ? state.frameCustom : FRAMES[state.frameKind];
+ // 그림 주소 → 읽어 둔 그림
+
+// ── 그리기 ──
+let role = ""; // 지금 그리는 글자가 누구 것인지(mine · other · name). 비어 있으면 기본 글꼴
+const loaded = new Map(); // 글꼴 파일 이름 → 이 페이지에 올려 둔 글꼴 이름
+const family = () => (loaded.has(state.type[role]?.font) ? '"' + loaded.get(state.type[role].font) + '",' : "") + '"Pretendard JP","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+const as = (who, draw) => { role = who; try { return draw(); } finally { role = ""; } };
+const setFont = (g, size, weight = 400) => g.font = weight + " " + size + "px " + family();
+function box(g, x, y, w, h, r, fill) { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = fill; g.fill(); }
+function words(g, s, x, y, size, color, weight = 400, align = "left") { setFont(g, size, weight); g.fillStyle = color; g.textAlign = align; g.fillText(s, x, y); g.textAlign = "left"; }
+function line(g, d, x, y, size, color) { g.save(); g.translate(x, y); g.scale(size / 24, size / 24); g.strokeStyle = color; g.lineWidth = 2; g.lineCap = g.lineJoin = "round"; g.stroke(new Path2D(d)); g.restore(); }
+const dark = hex => (parseInt(hex.slice(1, 3), 16) * .299 + parseInt(hex.slice(3, 5), 16) * .587 + parseInt(hex.slice(5, 7), 16) * .114) < 140;
+const quiet = d => dark(d.bg) ? "#ffffff" : "#27323f";
+function cover(g, img, x, y, w, h) { const k = Math.max(w / img.width, h / img.height), sw = w / k, sh = h / k; g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h); }
+function fit(g, s, width, size, weight) { setFont(g, size, weight); if (g.measureText(s).width <= width) return s; let out = ""; for (const c of s) { if (g.measureText(out + c + "…").width > width) break; out += c; } return out + "…"; }
+
+const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+function wrap(g, s, width) {
+  const out = [];
+  for (const part of s.split(/\r?\n/)) {
+    let now = "";
+    for (const { segment: c } of segmenter.segment(part)) {
+      if (now && g.measureText(now + c).width > width) {
+        const gap = now.lastIndexOf(" ");
+        if (c !== " " && gap > now.length * .4) { out.push(now.slice(0, gap)); now = now.slice(gap + 1); } else { out.push(now); now = ""; }
+      }
+      if (now || c !== " ") now += c;
+    }
+    out.push(now);
+  }
+  return out;
+}
+
+function avatar(g, x, y, s, shape) {
+  g.save(); g.beginPath(); g.roundRect(x, y, s, s, shape === "squircle" ? s * .36 : s / 2); g.clip();
+  const img = pics.get(state.profile);
+  if (img) { g.fillStyle = "#dbe3ec"; g.fillRect(x, y, s, s); cover(g, img, x, y, s, s); } // 투명한 그림이면 뒤에 옅은 바탕이 보인다
+  else { g.fillStyle = "#dbe3ec"; g.fillRect(x, y, s, s); g.fillStyle = "#93a5b8"; g.beginPath(); g.arc(x + s / 2, y + s * .4, s * .19, 0, 7); g.fill(); g.beginPath(); g.ellipse(x + s / 2, y + s * 1.02, s * .36, s * .34, 0, 0, 7); g.fill(); }
+  g.restore();
+}
+function nine(g, img, x, y, w, h) {
+  const b = Math.floor(Math.min(img.width, img.height) * .45), k = Math.min(38 / img.height, w / 2 / b, h / 2 / b), e = b * k;
+  const sx = [0, b, img.width - b, img.width], sy = [0, b, img.height - b, img.height], dx = [x, x + e, x + w - e, x + w], dy = [y, y + e, y + h - e, y + h];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) g.drawImage(img, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j], dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j]);
+}
+function bubble(g, x, y, w, h, mine, d) {
+  const art = pics.get(mine ? d.mineArt : d.otherArt); // 내 디자인에서 올린 말풍선 그림이 있으면 색 대신 그것으로
+  if (art) return nine(g, art, x, y, w, h);
+  if (mine && d.grad) { const fill = g.createLinearGradient(0, y, 0, y + h); fill.addColorStop(0, d.mine); fill.addColorStop(1, d.mine2); g.fillStyle = fill; } else g.fillStyle = mine ? d.mine : d.other;
+  if (d.tail) { const tip = mine ? x + w : x, s = mine ? 1 : -1; g.beginPath(); g.moveTo(tip - s * 7, y + 4); g.lineTo(tip + s * 5, y + 3); g.lineTo(tip - s * 3, y + 14); g.closePath(); g.fill(); }
+  g.beginPath(); g.roundRect(x, y, w, h, Math.min(d.radius, h / 2)); g.fill();
+}
+
+const headH = d => d.nameAlign === "center" ? 132 : 96;
+const partner = () => state.name.trim() || T("상대");
+// 위쪽 줄에서 이름이 놓이는 자리(Komo로 저장할 때는 이 자리에 글자 레이어를 둔다)
+function nameBox(d) { return d.nameAlign === "center" ? { x: 40, y: 97, w: W - 80, h: 22, size: state.type.name.size, weight: 600, align: "center" } : { x: d.avatar === "none" ? 90 : 48, y: 54, w: 230, h: 32, size: state.type.name.size + 5, weight: 700, align: "left" }; }
+const BACK = "M15 5l-7 7 7 7";
+function paintHead(g, d, plain) { // plain: 이름과 돌아가기 화살표는 빼고(따로 레이어가 된다)
+  const ink = d.barInk, h = headH(d);
+  g.fillStyle = d.bar; g.fillRect(0, 0, W, h);
+  if (d.bar === d.bg) { g.fillStyle = dark(d.bg) ? "#ffffff22" : "#00000012"; g.fillRect(0, h - 1, W, 1); }
+  const clock = state.messages.length ? state.messages[state.messages.length - 1].time : "9:41";
+  words(g, clock, 28, 29, 14, ink, 600);
+  for (let i = 0; i < 4; i++) box(g, W - 78 + i * 5, 27 - (4 + i * 2.5), 3, 4 + i * 2.5, 1, ink);
+  g.strokeStyle = ink; g.lineWidth = 1; g.globalAlpha = .5; g.beginPath(); g.roundRect(W - 51.5, 17.5, 23, 11, 3.5); g.stroke(); g.globalAlpha = 1; box(g, W - 50, 19, 16, 8, 2, ink);
+  if (!plain) line(g, BACK, 12, 58, 24, ink);
+  line(g, "M5 7h14M5 12h14M5 17h14", W - 42, 58, 24, ink);
+  const n = nameBox(d);
+  if (d.nameAlign === "center") avatar(g, W / 2 - 20, 50, 40, "round"); else if (d.avatar === "none") avatar(g, 46, 53, 34, "round");
+  if (!plain) as("name", () => words(g, fit(g, partner(), n.w, n.size, n.weight), n.align === "center" ? W / 2 : n.x, n.y + n.h / 2 + n.size * .36, n.size, ink, n.weight, n.align));
+}
+function paintFoot(g, H, d, plain) { // plain: 입력 칸의 안내 글은 빼고(Komo용 그림은 어느 언어의 게임에나 쓴다)
+  const y = H - FOOT, deep = dark(d.bar), ink = d.barInk;
+  g.fillStyle = d.bar; g.fillRect(0, y, W, FOOT);
+  line(g, "M12 5v14M5 12h14", 12, y + 12, 24, ink);
+  box(g, 46, y + 6, W - 106, 36, 18, deep ? "#ffffff2e" : "#ffffff"); if (!deep) { g.strokeStyle = "#00000018"; g.lineWidth = 1; g.stroke(); }
+  if (!plain) { g.globalAlpha = .55; words(g, T("메시지"), 62, y + 29, 14, ink); g.globalAlpha = 1; }
+  g.fillStyle = d.mine; g.beginPath(); g.arc(W - 31, y + 24, 16, 0, 7); g.fill(); line(g, "M12 18V7M7 11l5-5 5 5", W - 41, y + 14, 20, d.mineInk);
+  box(g, W / 2 - 60, H - 9, 120, 4, 2, deep ? "#ffffffb0" : "#000000b8");
+}
+function paintBack(g, H, d) { g.fillStyle = d.bg; g.fillRect(0, 0, W, H); const img = pics.get(d.bgImage); if (img) cover(g, img, 0, 0, W, H); }
+
+const stamp = (m, d) => m.side === "out" && d.read ? (d.read === "읽음" ? T("읽음") + " " + m.time : m.time + " ✓✓") : m.time;
+function layout(g, d) {
+  const faces = d.avatar !== "none", nameSize = state.type.name.size;
+  let y = headH(d) + 48;
+  const rows = state.messages.map((m, index) => {
+    const mine = m.side === "out", pic = pics.get(m.photo), who = mine ? "mine" : "other", size = state.type[who].size, lh = Math.round(size * 1.4);
+    as(who, () => setFont(g, size));
+    const lines = m.text ? wrap(g, m.text, (faces || d.time === "side" ? 200 : 238)) : [];
+    const time = !lines.length && d.time === "in" ? "below" : d.time;
+    let tw = lines.length ? Math.max(...lines.map(l => g.measureText(l).width)) + 24 : 0;
+    if (time === "in") { setFont(g, 10.5); tw = Math.max(tw, g.measureText(stamp(m, d)).width + 24); }
+    const k = pic ? Math.min(216 / pic.width, 176 / pic.height) : 0, pw = Math.round((pic?.width || 0) * k), ph = Math.round((pic?.height || 0) * k);
+    const th = lines.length ? lines.length * lh + 16 + (time === "in" ? 13 : 0) : 0, nameH = !mine && d.showName ? nameSize + 6 : 0;
+    const bw = Math.max(pw, tw, 1), h = nameH + ph + (ph && th ? 5 : 0) + th;
+    const row = { index, m, mine, who, size, lh, pic, lines, time, tw, th, pw, ph, nameH, bw, h, y, x: mine ? W - 16 - bw : (faces ? 56 : 16) };
+    y += h + (time === "below" ? 28 : 12);
+    return row;
+  });
+  return { rows, end: y };
+}
+let hits = [];
+// 폰 화면 하나를 그린다. fixed면 마지막 메시지가 보이도록 대화를 위로 민다
+function paintScreen(g, H, fixed) {
+  const d = design(), top = headH(d), { rows, end } = layout(g, d), soft = quiet(d), nameSize = state.type.name.size;
+  const shift = fixed ? Math.min(0, H - FOOT - 4 - end) : 0;
+  paintBack(g, H, d);
+  g.save(); g.beginPath(); g.rect(0, top, W, H - FOOT - top); g.clip(); g.translate(0, shift);
+  const day = new Date(state.date + "T00:00").toLocaleDateString({ ko: "ko-KR", en: "en-US", ja: "ja-JP" }[LANG], { year: "numeric", month: "long", day: "numeric", weekday: "long" });
+  setFont(g, 12, 600); const dw = g.measureText(day).width + 24;
+  box(g, (W - dw) / 2, top + 12, dw, 23, 12, dark(d.bg) ? "#ffffff29" : "#00000012");
+  g.globalAlpha = .75; words(g, day, W / 2, top + 28, 12, soft, 600, "center"); g.globalAlpha = 1;
+  for (const r of rows) {
+    let by = r.y + r.nameH;
+    if (!r.mine && d.avatar !== "none") avatar(g, 13, r.y + 1, 34, d.avatar);
+    if (r.nameH) as("name", () => words(g, fit(g, partner(), 200, nameSize, 600), r.x, r.y + nameSize - 1, nameSize, soft, 600));
+    if (r.pic) { const px = r.mine ? r.x + r.bw - r.pw : r.x; g.save(); g.beginPath(); g.roundRect(px, by, r.pw, r.ph, 12); g.clip(); g.drawImage(r.pic, px, by, r.pw, r.ph); g.restore(); by += r.ph + 5; }
+    const ink = r.mine ? d.mineInk : d.otherInk, mark = stamp(r.m, d);
+    if (r.lines.length) {
+      const bx = r.mine ? r.x + r.bw - r.tw : r.x;
+      bubble(g, bx, by, r.tw, r.th, r.mine, d);
+      as(r.who, () => r.lines.forEach((s, i) => words(g, s, bx + 12, by + 8 + r.lh * (i + .76), r.size, ink)));
+      if (r.time === "in") { g.globalAlpha = .6; words(g, mark, bx + r.tw - 11, by + r.th - 7, 10.5, ink, 400, "right"); g.globalAlpha = 1; }
+    }
+    g.globalAlpha = .68;
+    if (r.time === "side") words(g, mark, r.mine ? r.x - 6 : r.x + r.bw + 6, r.y + r.h - 2, 10.5, soft, 400, r.mine ? "right" : "left");
+    if (r.time === "below") words(g, mark, r.mine ? W - 17 : r.x + 2, r.y + r.h + 14, 10.5, soft, 400, r.mine ? "right" : "left");
+    g.globalAlpha = 1;
+  }
+  g.restore();
+  paintHead(g, d); paintFoot(g, H, d);
+  hits = rows.map(r => ({ index: r.index, x: r.x - 6, y: r.y + shift, w: r.bw + 12, h: r.h + 3 })).filter(r => r.y + r.h > top && r.y < H - FOOT);
+  return end;
+}
+const EDGE = 3; // 테두리 바깥으로 옆 단추가 나오는 만큼
+function paintFrame(g, f, w, h) {
+  const art = pics.get(f.image); // 내 디자인에서 올린 테두리 그림이 있으면 그것을 폰 위에 덮는다
+  if (art) return g.drawImage(art, 0, 0, w, h);
+  const b = f.bezel, m = EDGE;
+  box(g, 0, 150, 6, 34, 2, f.color); box(g, 0, 200, 6, 62, 2, f.color); box(g, w - 6, 190, 6, 84, 2, f.color);
+  const body = new Path2D(); body.roundRect(m, m, w - m * 2, h - m * 2, f.radius + b); body.roundRect(m + b, m + b, w - (m + b) * 2, h - (m + b) * 2, f.radius);
+  g.fillStyle = f.color; g.fill(body, "evenodd");
+  g.strokeStyle = dark(f.color) ? "#ffffff30" : "#00000026"; g.lineWidth = 1; g.beginPath(); g.roundRect(m + .5, m + .5, w - m * 2 - 1, h - m * 2 - 1, f.radius + b); g.stroke();
+  const cx = w / 2, top = m + b, lens = "#06070a";
+  if (f.camera === "island") box(g, cx - 48, top + 11, 96, 27, 14, lens);
+  if (f.camera === "hole") { g.fillStyle = lens; g.beginPath(); g.arc(cx, top + 22, 6.5, 0, 7); g.fill(); }
+  if (f.camera === "notch") box(g, cx - 78, top - 1, 156, 30, [0, 0, 16, 16], f.color);
+}
+// 화면 전체(테두리가 있으면 테두리까지). 돌려주는 것: 칸 단위의 [가로, 세로]
+function paintAll(g, measureOnly) {
+  const f = frame(), pad = f ? f.bezel + EDGE : 0;
+  const H = PHONE_H;
+  if (measureOnly) return [W + pad * 2, H + pad * 2, pad];
+  g.save(); g.translate(pad, pad);
+  if (f) { g.beginPath(); g.roundRect(0, 0, W, H, f.radius); g.clip(); }
+  paintScreen(g, H, true); g.restore();
+  if (f) paintFrame(g, f, W + pad * 2, H + pad * 2);
+}
+const probe = document.createElement("canvas").getContext("2d");
+let viewSize = [W, PHONE_H, 0];
+function render() {
+  const c = $("canvas"); viewSize = paintAll(probe, true);
+  const [w, h] = viewSize, k = Math.min(3, 15000 / h);
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const g = c.getContext("2d"); g.scale(c.width / w, c.height / h); paintAll(g);
+}
+
+// ── 화면의 칸들 ──
+function controls(host, spec, get, set) {
+  for (const [title, items] of spec) {
+    if (title) host.append(Object.assign(document.createElement("h3"), { textContent: T(title) }));
+    for (const [key, kind, label, more] of items) {
+      const row = document.createElement("label"); row.className = "row"; row.dataset.key = key; row.append(Object.assign(document.createElement("span"), { textContent: T(label) }));
+      let input;
+      if (kind === "select") { input = document.createElement("select"); for (const [v, t] of Object.entries(more)) input.add(new Option(T(t), v)); }
+      else { input = document.createElement("input"); input.type = kind === "check" ? "checkbox" : kind; if (kind === "range") [input.min, input.max] = more; }
+      input.oninput = () => set(key, kind === "check" ? input.checked : kind === "range" ? Number(input.value) : input.value);
+      input.sync = () => { const v = get()[key]; if (kind === "check") input.checked = v; else input.value = v; };
+      row.append(input); host.append(row);
+    }
+  }
+}
+function picks(host, list, sketch, chosen, choose) {
+  for (const key of list) {
+    const b = document.createElement("button"); b.className = "pick"; b.dataset.key = key; b.append(document.createElement("i")); b.append(sketch(key, b)); b.onclick = () => choose(key); host.append(b);
+  }
+  host.sync = () => host.querySelectorAll(".pick").forEach(b => { b.setAttribute("aria-pressed", b.dataset.key === chosen()); sketch(b.dataset.key, b); });
+}
+const paintPick = (b, d) => { b.style.cssText = "--o:" + d.other + ";--m:" + d.mine + ";--r:" + Math.min(d.radius, 6) + "px"; b.firstChild.style.background = d.bg; };
+picks($("presets"), ["A", "B", "C", "D", "E", "custom"], (key, b) => { paintPick(b, key === "custom" ? state.custom : PRESETS[key]); return key === "custom" ? T("내 디자인") : T("{}안").replace("{}", key); }, () => state.preset, key => { state.preset = key; changed(); });
+controls($("look"), LOOK, design, (key, v) => { if (state.preset !== "custom") { state.custom = { ...design() }; state.preset = "custom"; } state.custom[key] = v; changed(); });
+const arts = [];
+function art(after, label, get, put) { // 그림 파일을 올리는 줄(글꼴 파일을 올리는 것처럼)
+  const row = document.createElement("div"), pick = document.createElement("button"), off = document.createElement("button"), file = document.createElement("input");
+  row.className = "pair"; pick.className = "button light"; pick.textContent = T(label); off.className = "link"; off.textContent = T("그림 빼기");
+  Object.assign(file, { type: "file", accept: "image/png,image/*", hidden: true });
+  pick.onclick = () => file.click();
+  file.onchange = async () => { const f = file.files[0]; file.value = ""; if (!f) return; try { put(await readPhoto(f, 1400)); changed(); } catch { toast("이 파일은 열 수 없습니다. PNG 그림을 골라 주세요."); } };
+  off.onclick = () => { put(null); changed(); };
+  row.sync = () => off.hidden = !get();
+  row.append(pick, off, file); after.after(row); arts.push(row);
+}
+const own = () => { if (state.preset !== "custom") { state.custom = { ...design() }; state.preset = "custom"; } return state.custom; }; // 고친 순간 "내 디자인"이 된다
+const lookRow = key => $("look").querySelector('[data-key="' + key + '"]');
+art(lookRow("bg"), "배경 그림 고르기", () => design().bgImage, src => own().bgImage = src);
+art(lookRow("mine2"), "내 말풍선 그림 고르기", () => design().mineArt, src => own().mineArt = src);
+art(lookRow("showName"), "상대 말풍선 그림 고르기", () => design().otherArt, src => own().otherArt = src);
+picks($("frames"), ["round", "flat", "custom", "none"], (key, b) => { const f = key === "custom" ? state.frameCustom : FRAMES[key]; b.classList.add("phone"); b.style.cssText = "--c:" + (f.color || "transparent") + ";--r:" + Math.max(2, (f.radius || 0) / 6) + "px"; return T(FRAMES[key].name); }, () => state.frameKind, key => { state.frameKind = key; changed(); });
+const ROLES = { mine: "내 채팅 글자", other: "상대 채팅 글자", name: "이름 글자" };
+for (const [who, title] of Object.entries(ROLES)) {
+  const head = Object.assign(document.createElement("h3"), { textContent: T(title) }), font = document.createElement("label"), size = document.createElement("label");
+  font.className = size.className = "row";
+  font.innerHTML = '<span>' + T("글꼴") + '</span><select data-font="' + who + '"></select>'; size.innerHTML = '<span>' + T("크기") + '</span><input type="range" data-size="' + who + '" min="' + (who === "name" ? 10 : 13) + '" max="' + (who === "name" ? 18 : 20) + '">';
+  font.firstElementChild.nextSibling.onchange = e => setFontFor([who], e.target.value);
+  size.firstElementChild.nextSibling.oninput = e => { state.type[who].size = Number(e.target.value); changed(); };
+  $("type").append(head, font, size);
+}
+$("fontAll").onchange = () => { if ($("fontAll").value !== "*") setFontFor(Object.keys(ROLES), $("fontAll").value); };
+function syncType() { // 글꼴 목록: 기본 글꼴 · 고를 수 있는 글꼴 · 직접 고른 파일
+  const options = () => [new Option(T("기본 글꼴"), ""), ...Object.entries(FONTS).map(([file, title]) => new Option(T(title), file)), ...Object.keys(state.fontFiles).filter(f => !FONTS[f]).map(f => new Option(T("내 파일: ") + f, f))];
+  for (const who of Object.keys(ROLES)) {
+    const pick = document.querySelector('[data-font="' + who + '"]'); pick.replaceChildren(...options()); pick.value = state.type[who].font;
+    document.querySelector('[data-size="' + who + '"]').value = state.type[who].size;
+  }
+  const used = new Set(Object.values(state.type).map(t => t.font)), same = used.size === 1;
+  $("fontAll").replaceChildren(...(same ? [] : [new Option(T("따로 정했습니다"), "*")]), ...options()); $("fontAll").value = same ? [...used][0] : "*";
+}
+controls($("frameLook"), FRAME_LOOK, () => state.frameCustom, (key, v) => { state.frameCustom[key] = v; changed(); });
+art($("frameLook").querySelector('[data-key="camera"]'), "테두리 그림 고르기", () => state.frameCustom.image, src => state.frameCustom.image = src);
+$("frameLook").append(Object.assign(document.createElement("p"), { className: "note", textContent: T("화면 자리가 비어 있는(투명한) PNG를 올리세요. 두께로 화면이 그 자리에 맞게 조절합니다.") }));
+
+let toastTimer;
+function toast(s) { $("toast").textContent = T(s); $("toast").classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("on"), 2800); }
+let fontsFor = "";
+function refresh() {
+  $("presets").sync(); $("frames").sync();
+  document.querySelectorAll("#look input, #look select, #frameLook input, #frameLook select").forEach(i => i.sync?.());
+  $("frameLook").hidden = state.frameKind !== "custom";
+  arts.forEach(row => row.sync()); $("profileOff").hidden = !state.profile;
+  syncType();
+  const d = state.draft, editing = d.edit !== null;
+  $("name").value = state.name; $("date").value = state.date; $("time").value = d.time; if ($("text").value !== d.text) $("text").value = d.text;
+  $("sideIn").setAttribute("aria-pressed", d.side === "in"); $("sideOut").setAttribute("aria-pressed", d.side === "out");
+  $("writeTitle").textContent = T(editing ? "메시지 고치기" : "메시지 쓰기"); $("add").textContent = T(editing ? "고친 대로 바꾸기" : "메시지 넣기");
+  $("cancel").hidden = $("del").hidden = !editing; $("thumb").hidden = $("photoOff").hidden = !d.photo; if (d.photo) $("thumb").src = d.photo;
+  $("list").replaceChildren(...state.messages.map((m, i) => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.append(Object.assign(document.createElement("b"), { textContent: m.side === "out" ? T("나") : partner() }), (m.photo ? T("[사진] ") : "") + m.text);
+    b.setAttribute("aria-current", d.edit === i); b.onclick = () => startEdit(i); li.append(b); return li;
+  }));
+  render();
+  // 기본 글꼴은 쓰는 글자만 그때그때 받아 오므로, 다 받은 뒤에 한 번 더 그린다
+  const all = partner() + state.messages.map(m => m.text).join("") + T("메시지") + T("읽음") + new Date(state.date + "T00:00").toLocaleDateString({ ko: "ko-KR", en: "en-US", ja: "ja-JP" }[LANG], { year: "numeric", month: "long", day: "numeric", weekday: "long" }) + "0123456789:✓";
+  if (all !== fontsFor) { fontsFor = all; Promise.all([400, 600, 700].map(w => document.fonts.load(w + ' 16px "Pretendard JP"', all))).then(render, () => {}); }
+}
+let db, saveTimer;
+function changed() {
+  for (const f of Object.keys(state.fontFiles)) if (!Object.values(state.type).some(t => t.font === f)) delete state.fontFiles[f]; // 안 쓰는 글꼴 파일은 버린다
+  refresh(); clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { db?.transaction("s", "readwrite").objectStore("s").put(state, "chat"); } catch {} }, 200); }
+
+const loadImage = src => new Promise((ok, no) => { const img = new Image(); img.onload = () => ok(img); img.onerror = no; img.src = src; });
+async function readPhoto(file, most) { // 고른 그림을 줄여서 주소 글자로 만든다
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await loadImage(url), k = Math.min(1, most / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k)); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const src = c.toDataURL("image/webp", .9); pics.set(src, await loadImage(src)); return src;
+  } finally { URL.revokeObjectURL(url); }
+}
+async function loadFonts() { // 쓰는 글꼴 파일을 이 페이지의 글꼴로 올린다
+  for (const [file, f] of Object.entries(state.fontFiles)) {
+    if (loaded.has(file)) continue;
+    try { const face = await new FontFace("ChatFont" + loaded.size, f.bytes).load(); document.fonts.add(face); loaded.set(file, face.family); }
+    catch { delete state.fontFiles[file]; toast("이 글꼴 파일은 읽을 수 없습니다. TTF나 OTF 파일을 골라 주세요."); }
+  }
+}
+async function setFontFor(roles, file) { // 그 글자들의 글꼴을 바꾼다(목록의 글꼴은 처음 고를 때 받아 온다)
+  try {
+    if (file && !state.fontFiles[file]) {
+      const get = async name => { const r = await fetch("/chat/fonts/" + name); if (!r.ok) throw 0; return r.arrayBuffer(); };
+      state.fontFiles[file] = { bytes: await get(file), license: await get(file.replace(".ttf", "-OFL.txt")) };
+    }
+    await loadFonts();
+    if (!file || loaded.has(file)) roles.forEach(who => state.type[who].font = file);
+  } catch { toast("글꼴을 받아 오지 못했습니다. 잠시 뒤에 다시 골라 주세요."); }
+  changed();
+}
+function pickFile(button, input, done) {
+  $(button).onclick = () => $(input).click();
+  $(input).onchange = async () => { const f = $(input).files[0]; $(input).value = ""; if (!f) return; try { await done(f); changed(); } catch { toast("이 파일은 열 수 없습니다. 다른 그림을 골라 주세요."); } };
+}
+pickFile("profileBtn", "profileFile", async f => state.profile = await readPhoto(f, 360));
+pickFile("photoBtn", "photoFile", async f => state.draft.photo = await readPhoto(f, 1200));
+pickFile("fontBtn", "fontFile", async f => { state.fontFiles[f.name] = { bytes: await f.arrayBuffer() }; loaded.delete(f.name); await loadFonts(); if (loaded.has(f.name)) Object.values(state.type).forEach(t => t.font = f.name); });
+$("profileOff").onclick = () => { state.profile = null; changed(); };
+$("photoOff").onclick = () => { state.draft.photo = null; changed(); };
+$("name").oninput = () => { state.name = $("name").value; changed(); };
+$("date").onchange = () => { if ($("date").value) state.date = $("date").value; changed(); };
+$("time").oninput = () => { state.draft.time = $("time").value; changed(); };
+$("text").oninput = () => { state.draft.text = $("text").value; changed(); };
+$("sideIn").onclick = () => { state.draft.side = "in"; changed(); };
+$("sideOut").onclick = () => { state.draft.side = "out"; changed(); };
+const resetDraft = () => { const { side, time } = state.draft; state.draft = { ...newDraft(), side, time }; };
+function startEdit(i) { state.draft = { ...state.messages[i], edit: i }; changed(); $("text").focus(); }
+$("cancel").onclick = () => { resetDraft(); changed(); };
+$("del").onclick = () => { state.messages.splice(state.draft.edit, 1); resetDraft(); changed(); toast("메시지를 지웠습니다."); };
+$("add").onclick = () => {
+  const d = state.draft;
+  if (!d.text.trim() && !d.photo) { toast("메시지를 적거나 사진을 넣어 주세요."); $("text").focus(); return; }
+  const m = { side: d.side, time: d.time || "00:00", text: d.text.trim() ? d.text : "", photo: d.photo };
+  if (d.edit === null) state.messages.push(m); else state.messages[d.edit] = m;
+  resetDraft(); changed(); $("view").scrollTop = $("view").scrollHeight; $("text").focus({ preventScroll: true });
+};
+$("text").onkeydown = e => { if (!e.isComposing && (e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); $("add").click(); } };
+$("clear").onclick = () => { if (confirm(T("넣은 메시지를 모두 지울까요? 필요한 화면은 먼저 저장해 주세요."))) { state.messages = []; state.draft = newDraft(); changed(); } };
+$("canvas").onclick = e => {
+  const r = $("canvas").getBoundingClientRect(), [w, h, pad] = viewSize, x = (e.clientX - r.left) * w / r.width - pad, y = (e.clientY - r.top) * h / r.height - pad;
+  const hit = hits.find(t => x >= t.x && x <= t.x + t.w && y >= t.y && y <= t.y + t.h); if (hit) startEdit(hit.index);
+};
+
+// ── 저장 ──
+function download(blob, name) { const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+const fileName = () => partner().replace(/[<>:"/\\|?*\x00-\x1f]/g, "_");
+$("savePng").onclick = () => { // 1080x2340(9:19.5) 그림으로: 테두리가 있으면 폰을 가운데에 두고 둘레는 비워 둔다
+  const [w, h] = viewSize, k = Math.min(1080 / w, 2340 / h) * (frame() ? .96 : 1), c = Object.assign(document.createElement("canvas"), { width: 1080, height: 2340 });
+  const g = c.getContext("2d"); g.translate((1080 - w * k) / 2, (2340 - h * k) / 2); g.scale(k, k); paintAll(g);
+  c.toBlob(b => b ? download(b, T("채팅-") + fileName() + ".png") : toast("그림을 만들지 못했습니다."), "image/png");
+};
+
+// Komo용 묶음(.komoassets): 화면 하나(레이어들)와 목록 변수 하나, 그리고 그 레이어들이 쓰는 그림·글꼴.
+// 묶음 파일 = [이름 길이(4바이트) · 이름 · 내용 길이(8바이트) · 내용]을 이어 붙인 것
+async function komoPack() {
+  const d = design(), f = frame(), H = PHONE_H, edge = f ? f.bezel + EDGE : 0;
+  // 1920x1080 게임 화면에 맞는 크기로(테두리가 없으면 위아래를 꽉 채운다)
+  const S = Math.floor(Math.min(1920 / (W + edge * 2), 1080 / (H + edge * 2)) * (f ? .96 : 1) * 100) / 100, X0 = Math.round((1920 - W * S) / 2), Y0 = Math.round((1080 - H * S) / 2);
+  const dir = "chat-" + Date.now().toString(36) + "/", files = [];
+  const add = async (name, w, h, draw) => {
+    const c = document.createElement("canvas"); c.width = Math.round(w * S); c.height = Math.round(h * S);
+    const g = c.getContext("2d"); g.scale(c.width / w, c.height / h); draw(g);
+    files.push(["Materials/" + dir + name, new Uint8Array(await (await new Promise(ok => c.toBlob(ok, "image/png"))).arrayBuffer())]);
+    return dir + name;
+  };
+  const fontOf = {}; // 글자 종류 → 묶음 안의 글꼴 파일(기본 글꼴이면 빈 글자)
+  for (const [who, t] of Object.entries(state.type)) {
+    const f = state.fontFiles[t.font], rel = f ? "fonts/" + t.font.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_") : "";
+    fontOf[who] = rel;
+    if (!f || files.some(e => e[0] === "Materials/" + rel)) continue;
+    files.push(["Materials/" + rel, new Uint8Array(f.bytes)]);
+    if (f.license) files.push(["Materials/" + rel.replace(".ttf", "-OFL.txt"), new Uint8Array(f.license)]);
+  }
+  let id = 0;
+  const px = v => Math.round(v * S * 10) / 10, at = (x, y, w, h) => ({ x: X0 + px(x), y: Y0 + px(y), w: px(w), h: px(h) });
+  const rgba = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).concat(255);
+  const layer = (name, rect, more) => ({ id: ++id, name: T(name), ...at(...rect), ...more });
+  const text = (name, content, rect, size, color, align, fn, kind) => layer(name, rect, { kind: "Text", function: fn, text: { content: T(content), size: px(size), align, color: rgba(color), font: fontOf[kind], valign: "Middle" } });
+  const folder = (name, children, more) => ({ id: ++id, name: T(name), kind: "Folder", children, ...more });
+
+  const list = ++id, who = partner(), type = state.type, lh = Math.round(Math.max(type.mine.size, type.other.size) * 1.4);
+  // 말풍선은 가장 넓을 때의 폭과 두 줄짜리 높이로 놓고, 글자에 "글 길이에 맞추기"를 켠다:
+  // Komo 0.9.2부터는 게임에서 글에 맞게 줄고 늘어난다(그 전의 Komo에서는 이 크기 그대로 나온다)
+  const PAD = 8, bw = 254, bh = lh * 2 + 16, faces = d.avatar !== "none", nameH = d.showName ? type.name.size + 6 : 0, y = headH(d) + 14, x0 = (faces ? 56 : 16), xm = W - 16 - bw;
+  const border = Math.round((Math.max(d.radius, 14) + PAD) * S), artBorder = Math.round((17 + PAD) * S);
+  const mineArt = await add("bubble-me.png", bw + PAD * 2, bh, g => bubble(g, PAD, 0, bw, bh, true, d));
+  const otherArt = await add("bubble-other.png", bw + PAD * 2, bh, g => bubble(g, PAD, 0, bw, bh, false, d));
+  const mine = folder("나", [
+    { ...text("글", "메시지", [xm + 12, y + nameH + 8, bw - 24, bh - 16], type.mine.size, d.mineInk, "Right", "ListText", "mine"), fit_text: true },
+    layer("말풍선", [xm - PAD, y + nameH, bw + PAD * 2, bh], { image: mineArt, stretch: "Nine", border: d.mineArt ? artBorder : border }),
+  ], { row_kind: T("나") });
+  // 상대 줄은 종류 "상대"에 묶는다(이름에 묶으면 Komo에서 이름을 고쳤을 때 말풍선이 안 나온다). 이름은 고칠 수 있는 보통 글자 레이어
+  const other = folder("상대", [
+    d.showName && text("보낸 사람", who, [x0, y, 220, nameH - 2], type.name.size, quiet(d), "Left", undefined, "name"),
+    { ...text("글", "메시지", [x0 + 12, y + nameH + 8, bw - 24, bh - 16], type.other.size, d.otherInk, "Left", "ListText", "other"), fit_text: true },
+    layer("말풍선", [x0 - PAD, y + nameH, bw + PAD * 2, bh], { image: otherArt, stretch: "Nine", border: d.otherArt ? artBorder : border }),
+    faces && layer("프로필 그림", [13, y + nameH + 1, 34, 34], { image: await add("face.png", 34, 34, g => avatar(g, 0, 0, 34, d.avatar)) }),
+  ].filter(Boolean), { row_kind: T("상대") });
+  const n = nameBox(d), pad = f ? f.bezel + EDGE : 0;
+  const layers = [
+    f && layer("폰 테두리", [-pad, -pad, W + pad * 2, H + pad * 2], { image: await add("phone.png", W + pad * 2, H + pad * 2, g => paintFrame(g, f, W + pad * 2, H + pad * 2)) }),
+    layer("돌아가기", [8, 54, 32, 32], { function: "Back", image: await add("back.png", 32, 32, g => line(g, BACK, 4, 4, 24, d.barInk)) }),
+    text("상대 이름", who, [n.x, n.y, n.w, n.h], n.size, d.barInk, n.align === "center" ? "Center" : "Left", undefined, "name"),
+    folder("대화 줄", [mine, other], { function: { ListRow: list }, gap: px(12) }),
+    layer("대화가 보이는 범위", [0, y, W, H - FOOT - y - 6], { function: "ListArea" }),
+    layer("폰 화면", [0, 0, W, H], { image: await add("screen.png", W, H, g => { if (f) { g.beginPath(); g.roundRect(0, 0, W, H, f.radius); g.clip(); } paintBack(g, H, d); paintHead(g, d, true); paintFoot(g, H, d, true); }) }),
+    // 맨 뒤에 깔리는, 게임 화면 전체 크기의 "돌아가기": 화살표가 아니어도 아무 곳이나 누르면 이야기로 돌아간다
+    { id: ++id, name: T("아무 곳이나 눌러 돌아가기"), x: 0, y: 0, w: 1920, h: 1080, function: "Back" },
+  ].filter(Boolean);
+  const project = {
+    format: 1, name: T("채팅 화면"), width: 1920, height: 1080, characters: [], scenes: [], // 빈 목록도 적어 둔다(빠지면 Komo가 읽지 못한다)
+    screens: [{ id: ++id, name: T("휴대폰 대화"), kind: "Custom", layers, hide_dialogue: true, hide_quick: false, appear: "Fade", appear_time: 0.3, replace: false }],
+    values: [{ id: list, name: T("메시지"), kind: "List", default: { List: [] }, keep: false }] /* 대화는 담지 않는다: 게임의 이야기에서 넣는다 */, next_id: id,
+  };
+  files.unshift(["package.json", new TextEncoder().encode(JSON.stringify(project))]);
+  const parts = [];
+  for (const [name, bytes] of files) {
+    const title = new TextEncoder().encode(name), head = new DataView(new ArrayBuffer(4)), len = new DataView(new ArrayBuffer(8));
+    head.setUint32(0, title.length, true); len.setBigUint64(0, BigInt(bytes.length), true); parts.push(head, title, len, bytes);
+  }
+  return new Blob(parts);
+}
+$("saveKomo").onclick = async () => { try { download(await komoPack(), T("채팅-") + fileName() + ".komoassets"); $("how").showModal(); } catch { toast("Komo용 파일을 만들지 못했습니다."); } };
+$("howOk").onclick = () => $("how").close();
+
+// ── 시작: 이 브라우저에 남겨 둔 작업을 되살린다 ──
+(async () => {
+  try {
+    db = await new Promise((ok, no) => { const r = indexedDB.open("komo-chat", 1); r.onupgradeneeded = () => r.result.createObjectStore("s"); r.onsuccess = () => ok(r.result); r.onerror = no; });
+    const old = await new Promise(ok => { const r = db.transaction("s").objectStore("s").get("chat"); r.onsuccess = () => ok(r.result); r.onerror = () => ok(); });
+    if (old && Array.isArray(old.messages)) state = { ...state, ...old, custom: { ...PRESETS.A, ...old.custom }, frameCustom: { ...state.frameCustom, ...old.frameCustom }, type: { ...state.type, ...old.type }, fontFiles: old.fontFiles || {} };
+    if (!PRESETS[state.preset]) state.preset = state.preset === "custom" ? "custom" : "A";
+    if (!FRAMES[state.frameKind]) state.frameKind = "round";
+  } catch {}
+  const used = [state.profile, state.custom.bgImage, state.custom.mineArt, state.custom.otherArt, state.frameCustom.image, state.draft.photo, ...state.messages.map(m => m.photo)].filter(Boolean);
+  await Promise.all(used.map(async src => { try { pics.set(src, await loadImage(src)); } catch {} }));
+  await loadFonts(); refresh();
+})();
+</script>
+</body>
+</html>
