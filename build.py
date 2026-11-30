@@ -33,9 +33,9 @@ for lang, (title, text, image) in PAGES.items():
 # 챗 화면 에디터: chat/index.html과 같고, 머리글(제목·설명·그림)만 그 언어의 것이다. 화면의 글은 주소를 보고 그 언어로 바뀐다
 chat = io.open(os.path.join(here, "chat", "index.html"), encoding="utf-8").read()
 CHAT = {
-    "ko": ("챗 화면 에디터 — Komo", "휴대폰 채팅 화면을 원하는 디자인으로 만들어 그림으로 저장하거나 Komo 게임에 넣습니다.", "thumb-ko.jpg"),
-    "en": ("Chat Screen Editor — Komo", "Design a phone chat screen your way, then save it as a picture or put it in your Komo game.", "thumb.jpg"),
-    "ja": ("チャット画面エディター — Komo", "スマホのチャット画面を好きなデザインで作り、画像で保存したり、Komoのゲームに入れたりできます。", "thumb-ja.jpg"),
+    "ko": ("챗 화면 에디터 — Komo", "휴대폰 채팅 화면을 원하는 디자인으로 만들어 그림으로 저장하거나 Komo 게임에 넣습니다.", "thumb-chat-ko.jpg"),
+    "en": ("Chat Screen Editor — Komo", "Design a phone chat screen your way, then save it as a picture or put it in your Komo game.", "thumb-chat-en.jpg"),
+    "ja": ("チャット画面エディター — Komo", "スマホのチャット画面を好きなデザインで作り、画像で保存したり、Komoのゲームに入れたりできます。", "thumb-chat-ja.jpg"),
 }
 for lang, (title, text, image) in CHAT.items():
     page = chat
@@ -48,6 +48,8 @@ for lang, (title, text, image) in CHAT.items():
         (r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{title}">'),
         (r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{text}">'),
         (r'<meta property="og:image" content="[^"]*">', f'<meta property="og:image" content="https://komovn.com/assets/{image}">'),
+        # 썸네일 크기(1200x630)를 함께 적어 둔다
+        (r'<meta name="twitter:card" content="[^"]*">', '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">'),
     ]:
         page, n = re.subn(pattern, new, page)
         assert n == 1, (lang, pattern)
