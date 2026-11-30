@@ -230,6 +230,8 @@ const PRESETS = {
   D: { bg: "#ffffff", bgImage: null, bar: "#ffffff", barInk: "#16181d", nameAlign: "left", mine: "#17b6a4", grad: true, mine2: "#2d7fe2", mineInk: "#ffffff", other: "#eff1f4", otherInk: "#16181d", radius: 20, tail: false, avatar: "round", showName: false, time: "none", read: "" },
   E: { bg: "#dccbbb", bgImage: null, bar: "#dccbbb", barInk: "#2b211a", nameAlign: "left", mine: "#bfe6c9", grad: false, mine2: "#9fd6b0", mineInk: "#1c2a20", other: "#fffdf8", otherInk: "#2b211a", radius: 17, tail: true, avatar: "round", showName: true, time: "side", read: "읽음" },
 };
+// "내 디자인"의 처음 모양: Komo의 색(남색 바탕, 파란 내 말풍선). 여기서부터 고쳐 쓴다
+const KOMO_LOOK = { ...PRESETS.A, bg: "#101924", bar: "#172334", barInk: "#f1f5fa", mine: "#2e8bf0", mineInk: "#ffffff", other: "#24354b", otherInk: "#f1f5fa", radius: 16, tail: false, avatar: "round", showName: true, time: "side" };
 const LOOK = [
   ["배경", [["bg", "color", "배경색"]]],
   ["위쪽 줄", [["bar", "color", "바탕색"], ["barInk", "color", "글자색"], ["nameAlign", "select", "이름 자리", { left: "왼쪽", center: "가운데" }]]],
@@ -253,7 +255,7 @@ const today = () => { const d = new Date(); return [d.getFullYear(), String(d.ge
 // read: 내가 보낸 메시지에 읽음 표시를 붙일지(디자인의 "읽음 표시"가 있을 때 보인다)
 const newDraft = () => ({ side: "in", time: "14:30", text: "", photo: null, edit: null, read: true });
 let state = {
-  preset: "A", custom: { ...PRESETS.A }, frameKind: "round", frameCustom: { color: "#c9b8a6", radius: 38, bezel: 12, camera: "hole" },
+  preset: "A", custom: { ...KOMO_LOOK }, frameKind: "round", frameCustom: { color: "#c9b8a6", radius: 38, bezel: 12, camera: "hole" },
   fontFiles: {}, type: { mine: { font: "", size: 16 }, other: { font: "", size: 16 }, name: { font: "", size: 13 } }, name: SAMPLE[0], date: today(), profile: null, draft: newDraft(),
   messages: sampleMessages(),
 };
@@ -690,6 +692,8 @@ $("howOk").onclick = () => $("how").close();
     if (old && Array.isArray(old.messages)) state = { ...state, ...old, custom: { ...PRESETS.A, ...old.custom }, frameCustom: { ...state.frameCustom, ...old.frameCustom }, type: { ...state.type, ...old.type }, fontFiles: old.fontFiles || {} };
     if (!PRESETS[state.preset]) state.preset = state.preset === "custom" ? "custom" : "A";
     if (!FRAMES[state.frameKind]) state.frameKind = "round";
+    // 예전에는 "내 디자인"의 처음 모양이 A안과 같았다: 손대지 않은 채 남아 있으면 Komo의 색으로 바꾼다
+    if (JSON.stringify(state.custom) === JSON.stringify(PRESETS.A)) state.custom = { ...KOMO_LOOK };
     // 손대지 않은 견본 대화와 이름은 지금 언어의 것으로
     const known = [...Object.values(SAMPLES), ...OLD_SAMPLES], said = state.messages.map(m => m.text).join("\n");
     if (known.some(v => v.slice(1).join("\n") === said)) state.messages = sampleMessages();
