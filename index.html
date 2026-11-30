@@ -467,7 +467,8 @@ document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click"
 
 let saved = null;
 try { saved = localStorage.getItem("komo-lang"); } catch (e) {}
-show(saved || (navigator.language || "en").slice(0, 2));
+// 주소의 ?lang= → 전에 고른 언어 → 브라우저의 언어 순으로 정한다
+show(new URLSearchParams(location.search).get("lang") || saved || (navigator.language || "en").slice(0, 2));
 
 // 처음 한 번: 한 장이던 화면이 레이어로 펼쳐진다(움직임을 줄이도록 해 둔 사람에게는 처음부터 펼친 채로)
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) { stage.classList.remove("flat"); setFold(); }
