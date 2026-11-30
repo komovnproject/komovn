@@ -553,7 +553,8 @@ $("time").oninput = () => { state.draft.time = $("time").value; changed(); };
 $("text").oninput = () => { state.draft.text = $("text").value; changed(); };
 $("sideIn").onclick = () => { state.draft.side = "in"; changed(); };
 $("sideOut").onclick = () => { state.draft.side = "out"; changed(); };
-const resetDraft = () => { const { side, time } = state.draft; state.draft = { ...newDraft(), side, time }; };
+// 다음에 쓸 메시지의 읽음 표시: 바로 앞이 내 메시지면(이어서 보내는 것이면) 아직 안 읽은 것이 기본이다
+const resetDraft = () => { const { side, time } = state.draft; state.draft = { ...newDraft(), side, time, read: state.messages.at(-1)?.side !== "out" }; };
 function startEdit(i) { state.draft = { ...state.messages[i], edit: i }; changed(); $("text").focus(); }
 $("cancel").onclick = () => { resetDraft(); changed(); };
 $("del").onclick = () => { state.messages.splice(state.draft.edit, 1); resetDraft(); changed(); toast("메시지를 지웠습니다."); };
@@ -561,8 +562,8 @@ $("add").onclick = () => {
   const d = state.draft;
   if (!d.text.trim() && !d.photo) { toast("메시지를 적거나 사진을 넣어 주세요."); $("text").focus(); return; }
   const m = { side: d.side, time: d.time || "00:00", text: d.text.trim() ? d.text : "", photo: d.photo, read: d.read !== false };
-  // 새 메시지가 이어지면 앞의 메시지들은 읽은 것이 된다(읽음 표시를 꺼 둔 것도 켜진다)
-  if (d.edit === null) { state.messages.forEach(old => old.read = true); state.messages.push(m); } else state.messages[d.edit] = m;
+  // 상대의 메시지가 이어지면 앞의 내 메시지들은 읽은 것이 된다(읽음 표시를 꺼 둔 것도 켜진다). 내가 이어서 보내는 동안에는 그대로다
+  if (d.edit === null) { if (m.side === "in") state.messages.forEach(old => old.read = true); state.messages.push(m); } else state.messages[d.edit] = m;
   resetDraft(); changed(); $("view").scrollTop = $("view").scrollHeight; $("text").focus({ preventScroll: true });
 };
 $("text").onkeydown = e => { if (!e.isComposing && (e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); $("add").click(); } };
