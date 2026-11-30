@@ -2,8 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Komo — 코딩 없이 만드는 비주얼 노벨</title>
 <meta name="description" content="그림과 글만 있으면 비주얼 노벨이 됩니다. 코딩 없이 쓰는 Windows용 제작 도구.">
+<link rel="canonical" href="https://komovn.com/ko/">
+<!-- 트위터·디스코드 등에 주소를 붙였을 때 보이는 제목·설명·그림 -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://komovn.com/ko/">
 <meta property="og:title" content="Komo — 코딩 없이 만드는 비주얼 노벨">
@@ -12,9 +15,473 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="695">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://komovn.com/">
-<meta http-equiv="refresh" content="0; url=/?lang=ko">
-<script>location.replace("/?lang=ko");</script>
+<link rel="icon" href="/assets/icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-jp-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Shippori+Mincho:wght@700&display=swap">
+<style>
+  :root {
+    --paper: #eef2f6;      /* 차가운 종이 */
+    --ink: #131b26;        /* Komo의 남색 */
+    --blue: #2e8bf0;       /* Komo의 파랑 */
+    --wash: #d5e5f8;       /* 옅은 파랑 */
+    --line: #c6d1dd;
+    --quiet: #536376;
+    --body: "Pretendard JP", "Pretendard", "Malgun Gothic", "Yu Gothic UI", system-ui, sans-serif;
+    --display: "Nanum Myeongjo", "Shippori Mincho", "Batang", serif;
+  }
+  :lang(ja) { --display: "Shippori Mincho", "Yu Mincho", serif; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.7; word-break: keep-all; }
+  :lang(ja) body { word-break: normal; line-break: strict; }
+  /* 줄바꿈: 마지막 줄에 한두 낱말만 남지 않게. 줄 길이를 고르게 나눈다(여섯 줄이 넘는 긴 글은 브라우저가 그대로 둔다) */
+  h1, h2, h3, td, th, dt, figcaption { text-wrap: balance; }
+  /* 긴 글은 끝줄만 다듬는다. 고르게 나누기(balance)를 쓰면 브라우저에 따라 줄이 칸보다 길어져 옆 칸에 가려졌다 */
+  p, dd, li { text-wrap: pretty; }
+  /* 나란히 놓인 칸은 안의 글 때문에 넓어지지 않게: 글이 칸 안에서 줄바꿈된다 */
+  .steps > *, .inside > *, .install > * { min-width: 0; }
+  /* 일본어는 낱말 사이가 붙어 있어서, 문절(말 덩어리) 단위로 끊는다 */
+  :lang(ja) :is(h1, h2, h3, p, td, th, dt, dd, li, figcaption) { word-break: auto-phrase; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+  h1, h2 { font-family: var(--display); font-weight: 800; letter-spacing: -0.01em; margin: 0; }
+  h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.3; }
+  p { margin: 0; }
+
+  /* 맨 위 */
+  .top { display: flex; align-items: center; gap: 20px; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; text-decoration: none; margin-right: auto; }
+  .brand img { width: 34px; height: 34px; border-radius: 8px; }
+  .langs { display: flex; gap: 2px; }
+  .langs button { font: inherit; font-size: 15px; background: none; border: 0; padding: 6px 10px; border-radius: 6px; color: var(--quiet); cursor: pointer; }
+  .langs button[aria-pressed="true"] { color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+
+  .button { display: inline-block; font: inherit; font-weight: 700; text-decoration: none; background: var(--ink); color: #fff; padding: 15px 26px; border-radius: 10px; border: 0; cursor: pointer; }
+  .button:hover { background: #1e2c3f; }
+  .button.small { padding: 9px 16px; font-size: 15px; }
+  .button.plain { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .button.plain:hover { background: #fff; }
+
+  /* 첫 화면: 왼쪽에 말, 오른쪽에 레이어로 펼친 게임 화면 */
+  .hero { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; padding: 56px 0 96px; }
+  .hero h1 { font-size: clamp(32px, 4.1vw, 50px); line-height: 1.28; white-space: pre-line; }
+  .hero .lead { margin-top: 22px; font-size: 19px; color: #2b3a4c; max-width: 30em; }
+  .hero .get { margin-top: 34px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+  .hero .note { font-size: 15px; color: var(--quiet); }
+
+  .stage { perspective: 1500px; padding: 40px 0 26px; }
+  .stack { position: relative; aspect-ratio: 16 / 9; transform-style: preserve-3d; transform: rotateX(9deg) rotateY(-24deg) rotateZ(1deg); transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+  .layer { position: absolute; inset: 0; border-radius: 8px; overflow: hidden; transition: transform .9s cubic-bezier(.2, .7, .2, 1), box-shadow .9s; box-shadow: 0 0 0 1.5px rgba(46, 139, 240, .9), 0 30px 50px -30px rgba(19, 27, 38, .55); }
+  .layer.back { background: #0f1722 url(/assets/studio.jpg) center / cover; transform: translateZ(-120px); }
+  .layer.person { transform: translateZ(0); background: rgba(46, 139, 240, .07); }
+  .layer.person img { position: absolute; right: 2%; top: 4%; height: 132%; width: auto; }
+  .layer.box { transform: translateZ(120px); background: linear-gradient(to top, rgba(12, 22, 38, .96) 0%, rgba(12, 22, 38, .82) 24%, rgba(12, 22, 38, 0) 46%), rgba(46, 139, 240, .05); color: #f1f5fa; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; padding: 0 8% 7%; }
+  .layer.box .who { color: #6cb3f8; font-weight: 700; font-size: clamp(12px, 1.5vw, 19px); }
+  .layer.box .says { font-size: clamp(12px, 1.5vw, 19px); line-height: 1.5; margin-top: 2px; }
+  .tag { position: absolute; left: 10px; top: 8px; font-size: 13px; font-weight: 700; color: #fff; background: var(--blue); padding: 1px 9px; border-radius: 20px; transition: opacity .5s; }
+  /* 겹쳐 보기: 한 장의 게임 화면으로 */
+  .stage.flat .stack { transform: none; }
+  .stage.flat .layer { transform: translateZ(0); box-shadow: none; background-color: transparent; }
+  .stage.flat .layer.back { box-shadow: 0 30px 50px -30px rgba(19, 27, 38, .55); }
+  .stage.flat .tag { opacity: 0; }
+  .stage-foot { display: flex; align-items: center; gap: 14px; margin-top: 30px; font-size: 15px; color: var(--quiet); }
+
+  section { padding: 84px 0; }
+  .ruled { border-top: 1.5px solid var(--ink); }
+
+  /* 세 단계: 실제로 이 순서로 한다 */
+  .steps { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; counter-reset: step; }
+  .steps li { counter-increment: step; }
+  .steps li::before { content: counter(step); font-family: var(--display); font-size: 54px; line-height: 1; color: var(--blue); display: block; margin-bottom: 14px; }
+  .steps h3 { font-size: 21px; margin: 0 0 8px; }
+  .steps p { color: #2b3a4c; }
+
+  /* 에디터 화면 */
+  .shot { margin: 44px 0 0; }
+  .shot video { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 40px 70px -40px rgba(19, 27, 38, .6); }
+  .shot figcaption { margin-top: 16px; font-size: 15px; color: var(--quiet); }
+
+  /* 들어 있는 것: 이름과 설명이 나란히 */
+  .inside { margin: 40px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
+  .inside div { display: grid; grid-template-columns: 9.5em 1fr; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .inside dt { font-weight: 700; }
+  .inside dd { margin: 0; color: #2b3a4c; }
+
+  /* 무료와 제품 키 */
+  .plans { width: 100%; border-collapse: collapse; margin-top: 40px; }
+  .plans th, .plans td { text-align: left; padding: 16px 18px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .plans thead th { font-family: var(--display); font-size: 22px; border-bottom: 1.5px solid var(--ink); }
+  .plans tbody th { font-weight: 400; color: var(--quiet); width: 34%; }
+  .plans .buy { border-bottom: 0; padding-top: 22px; }
+  .button { white-space: nowrap; }
+  .log { margin: 36px 0 0; max-width: 46em; }
+  .log dt { display: flex; align-items: baseline; gap: 14px; font-family: var(--display); font-size: 24px; margin-top: 30px; }
+  .log dt:first-child { margin-top: 0; }
+  .log dt time { font-family: var(--body); font-size: 15px; color: var(--quiet); }
+  .log dd { margin: 8px 0 0; }
+  .log ul { margin: 0; padding-left: 1.2em; color: #2b3a4c; }
+  .pay { margin-top: 10px; color: var(--quiet); font-size: 14px; }
+  .how { margin-top: 26px; max-width: 46em; color: #2b3a4c; }
+
+  /* 설치 */
+  .install { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; margin-top: 40px; }
+  .install ol { margin: 0; padding-left: 1.3em; }
+  .install li { margin-bottom: 12px; }
+  .install li::marker { font-weight: 700; color: var(--blue); }
+  .aside { background: #fff; border-radius: 10px; padding: 24px 26px; box-shadow: inset 0 0 0 1px var(--line); }
+  .aside h3 { margin: 0 0 8px; font-size: 18px; }
+  .aside ul { margin: 0; padding-left: 1.2em; color: #2b3a4c; }
+
+  footer { background: var(--ink); color: #c9d5e2; padding: 44px 0 56px; font-size: 15px; }
+  footer .cols { display: flex; flex-wrap: wrap; gap: 14px 48px; justify-content: space-between; }
+  footer a { color: #fff; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; gap: 20px; padding: 28px 0 64px; }
+    .steps, .inside, .install { grid-template-columns: 1fr; gap: 28px; }
+    .inside { gap: 0; }
+    .inside div { grid-template-columns: 1fr; gap: 4px; }
+    section { padding: 60px 0; }
+    .plans tbody th { width: 30%; }
+    /* 좁은 화면: 위쪽 내려받기 버튼은 바로 아래에 같은 것이 있으니 숨기고, 레이어는 덜 벌린다 */
+    .top { gap: 10px; }
+    .top .button { display: none; }
+    .stage { padding: 26px 18px 12px; overflow: hidden; }
+    .stack { transform: rotateX(8deg) rotateY(-16deg); }
+    .layer.back { transform: translateZ(-60px); }
+    .layer.box { transform: translateZ(60px); }
+    .stage-foot { flex-wrap: wrap; margin-top: 18px; }
+    .plans th, .plans td { padding: 12px 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stack, .layer, .tag { transition: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
 </head>
-<body><a href="/?lang=ko">Komo — 코딩 없이 만드는 비주얼 노벨</a></body>
+<body>
+<header class="wrap top">
+  <a class="brand" href="#">Komo</a>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-lang="ko">한국어</button>
+    <button type="button" data-lang="en">English</button>
+    <button type="button" data-lang="ja">日本語</button>
+  </div>
+  <a class="button small" data-download href="#" data-t="download_short"></a>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1 data-t="h1"></h1>
+      <p class="lead" data-t="lead"></p>
+      <div class="get">
+        <a class="button" data-download href="#" data-t="download"></a>
+        <span class="note" data-t="download_note"></span>
+      </div>
+    </div>
+    <div>
+      <div class="stage flat" id="stage">
+        <div class="stack">
+          <div class="layer back"><span class="tag" data-t="layer_back"></span></div>
+          <div class="layer person"><img src="/assets/komo.png" alt=""><span class="tag" data-t="layer_person"></span></div>
+          <div class="layer box"><span class="tag" data-t="layer_box"></span><div class="who" data-t="who"></div><div class="says" data-t="says"></div></div>
+        </div>
+      </div>
+      <div class="stage-foot">
+        <button class="button small plain" type="button" id="fold" aria-pressed="false"></button>
+        <span data-t="stage_note"></span>
+      </div>
+    </div>
+  </div>
+
+  <section class="ruled">
+    <div class="wrap">
+      <h2 data-t="steps_title"></h2>
+      <ol class="steps">
+        <li><h3 data-t="step1"></h3><p data-t="step1_text"></p></li>
+        <li><h3 data-t="step2"></h3><p data-t="step2_text"></p></li>
+        <li><h3 data-t="step3"></h3><p data-t="step3_text"></p></li>
+      </ol>
+      <figure class="shot">
+        <video id="shot" width="1280" height="720" autoplay muted loop playsinline controls preload="metadata"></video>
+        <figcaption data-t="shot_caption"></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="ruled">
+    <div class="wrap">
+      <h2 data-t="inside_title"></h2>
+      <dl class="inside">
+        <div><dt data-t="in1"></dt><dd data-t="in1_text"></dd></div>
+        <div><dt data-t="in2"></dt><dd data-t="in2_text"></dd></div>
+        <div><dt data-t="in3"></dt><dd data-t="in3_text"></dd></div>
+        <div><dt data-t="in4"></dt><dd data-t="in4_text"></dd></div>
+        <div><dt data-t="in5"></dt><dd data-t="in5_text"></dd></div>
+        <div><dt data-t="in6"></dt><dd data-t="in6_text"></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="ruled" id="price">
+    <div class="wrap">
+      <h2 data-t="plans_title"></h2>
+      <table class="plans">
+        <thead><tr><td></td><th scope="col" data-t="free"></th><th scope="col" data-t="keyed"></th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-t="row_tools"></th><td data-t="all"></td><td data-t="all"></td></tr>
+          <tr><th scope="row" data-t="row_sell"></th><td data-t="yes"></td><td data-t="yes"></td></tr>
+          <tr><th scope="row" data-t="row_intro"></th><td data-t="intro_free"></td><td data-t="intro_key"></td></tr>
+          <tr><th scope="row" data-t="row_updates"></th><td data-t="updates_free"></td><td data-t="updates_key"></td></tr>
+          <tr><th scope="row" data-t="row_price"></th><td data-t="price_free"></td><td data-t="price_key"></td></tr>
+          <tr><td class="buy"></td><td class="buy"><a class="button small plain" data-download href="#" data-t="download_short"></a></td><td class="buy" id="buy"></td></tr>
+        </tbody>
+      </table>
+      <p class="how" data-t="buy_how"></p>
+      <p class="pay" data-t="buy_pay"></p>
+    </div>
+  </section>
+
+  <section class="ruled" id="install">
+    <div class="wrap">
+      <h2 data-t="install_title"></h2>
+      <div class="install">
+        <ol>
+          <li data-t="ins1"></li>
+          <li data-t="ins2"></li>
+          <li data-t="ins3"></li>
+          <li data-t="ins4"></li>
+        </ol>
+        <div class="aside">
+          <h3 data-t="need_title"></h3>
+          <ul>
+            <li data-t="need1"></li>
+            <li data-t="need2"></li>
+            <li data-t="need3"></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ruled" id="log">
+    <div class="wrap">
+      <h2 data-t="log_title"></h2>
+      <dl class="log" id="log_list"></dl>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <div>Komo 0.9.1 · <span data-t="maker"></span> <a href="mailto:komovnproject@gmail.com">komovnproject@gmail.com</a></div>
+    <div id="contact"></div>
+  </div>
+</footer>
+
+<script>
+// ── 여기만 고치면 됩니다 ─────────────────────────────────────────────
+const LINKS = {
+  // 설치 파일의 주소. 새 버전을 내면 v0.9.1과 파일 이름의 숫자를 함께 바꾼다
+  download: "https://github.com/komovnproject/komovn/releases/download/v0.9.1/Komo-Setup-0.9.1.exe",
+  buy: "https://x.com/KomoVN",        // 제품 키를 사려는 사람이 메시지(DM)를 보내는 X 계정
+  contact: "https://x.com/KomoVN",                        // X(트위터) 계정 주소. 비워 두면 보이지 않습니다
+};
+// 업데이트 기록. 새 버전을 내면 맨 위에 한 묶음을 더합니다(날짜는 연-월-일)
+const LOG = [
+  { version: "0.9.1", date: "2026-11-30",
+    ko: ["무작위 변수를 더했습니다. 항목을 적어 두면 그중 하나가 뽑힙니다. 대사에 {변수 이름}을 적으면 나올 때마다 다른 인사말이 나오고, 항목을 숫자로 적으면 주사위처럼 쓸 수 있습니다.", "안내 프로젝트에 무작위 변수 안내를 넣었습니다."],
+    en: ["Added random variables. Write some items and one of them is picked. Put {variable name} in a line for a different greeting each time, or write numbers as the items to use it like a die.", "The guide project now explains random variables."],
+    ja: ["ランダム変数を追加しました。項目を書いておくと、その中から一つが選ばれます。セリフに {変数の名前} と書けば出るたびに違うあいさつになり、項目を数字で書けばサイコロのように使えます。", "ガイドプロジェクトにランダム変数の説明を入れました。"] },
+  { version: "0.9.0", date: "2026-11-29",
+    ko: ["첫 공개 버전입니다."], en: ["First public version."], ja: ["最初の公開バージョンです。"] },
+];
+// ────────────────────────────────────────────────────────────────────
+
+const TEXT = {
+  ko: {
+    title: "Komo — 코딩 없이 만드는 비주얼 노벨",
+    h1: "그림과 글만 있으면, 비주얼 노벨이 됩니다",
+    lead: "Komo는 코딩을 하지 않는 사람을 위한 비주얼 노벨 제작 도구입니다. 그림을 레이어처럼 쌓아 화면을 만들고, 이야기는 한 줄씩 적습니다.",
+    download: "Komo 0.9.1 내려받기", download_short: "내려받기", download_note: "Windows 10·11 · 42MB · 무료",
+    layer_back: "배경", layer_person: "캐릭터", layer_box: "대사창", who: "코모", says: "화면은 이렇게 레이어를 쌓아서 만들어요.",
+    fold_open: "레이어로 펼쳐 보기", fold_close: "한 화면으로 겹쳐 보기", stage_note: "게임 화면은 레이어 세 장을 겹친 것입니다.",
+    steps_title: "만드는 순서",
+    step1: "그림과 소리를 가져옵니다", step1_text: "배경, 캐릭터의 표정, 음악과 효과음을 끌어다 넣습니다. 캐릭터는 의상과 표정으로 정리합니다.",
+    step2: "이야기를 한 줄씩 적습니다", step2_text: "대사, 등장, 배경 바꾸기, 선택지를 순서대로 놓습니다. 줄을 고르면 그 순간의 화면이 바로 보입니다.",
+    step3: "게임으로 내보냅니다", step3_text: "버튼 하나로 실행 파일이 만들어집니다. 받는 사람은 Komo 없이 그 파일로 게임을 합니다.",
+    shot_alt: "Komo 소개 영상", shot_caption: "실제 에디터 화면으로 만든 30초 소개 영상입니다.",
+    inside_title: "들어 있는 것",
+    in1: "화면 꾸미기", in1_text: "타이틀, 대사창, 메뉴, 설정까지 모든 화면이 그림과 글자 레이어입니다. 자기 그림으로 바꾸면 됩니다.",
+    in2: "변수와 조건", in2_text: "호감도, 이름, 가진 물건을 변수로 두고, 조건에 따라 이야기를 나눕니다.",
+    in3: "읽기 기능", in3_text: "저장과 불러오기, 되감기, 대사 기록, 자동 진행, 스킵이 처음부터 들어 있습니다.",
+    in4: "연출", in4_text: "배경 전환, 캐릭터 이동과 떨림, 눈·비·꽃잎 같은 화면 효과, 영상 인트로.",
+    in5: "감상과 업적", in5_text: "본 그림과 들은 음악을 모아 보는 갤러리, 그리고 업적.",
+    in6: "안내 프로젝트", in6_text: "코모가 직접 설명해 주는 튜토리얼 게임이 함께 깔립니다. 열어서 뜯어 볼 수 있습니다.",
+    plans_title: "무료로 쓰고, 원하면 제품 키를",
+    free: "무료", keyed: "제품 키",
+    row_tools: "제작 기능", all: "모두",
+    row_sell: "만든 게임의 판매·배포", yes: "가능",
+    row_intro: "게임을 켤 때", intro_free: "‘Made with Komo’ 영상이 한 번 나옵니다", intro_key: "영상이 나오지 않습니다",
+    row_updates: "업데이트", updates_free: "새 설치 파일을 받아 다시 설치합니다", updates_key: "새 설치 파일을 받아 다시 설치합니다. 등록한 제품 키는 그대로 남습니다",
+    buy: "X에서 DM 보내기", row_price: "가격", price_free: "무료", price_key: "8,000원",
+    buy_how: "유료 결제(로고 제거 코드)를 원하시면 X의 @KomoVN으로 DM을 보내 주세요. 결제 방법을 알려 드리고, 결제를 확인한 뒤 제품 키를 보내 드립니다. 받은 키는 Komo Hub 맨 아래의 ‘제품 키’ 칸에 넣고 ‘등록’을 누르면 됩니다.",
+    buy_pay: "결제는 Wise 또는 카카오톡 오픈채팅을 통한 입금으로 받습니다.",
+    install_title: "설치할 때", log_title: "업데이트 기록",
+    ins1: "설치 파일을 실행합니다.",
+    ins2: "파란 ‘Windows의 PC 보호’ 화면이 뜨면 ‘추가 정보’를 누른 다음 ‘실행’을 누릅니다. 아직 서명 인증서가 없는 프로그램이라 뜨는 화면입니다.",
+    ins3: "‘이 앱이 디바이스를 변경하도록 허용하시겠어요?’에는 ‘예’를 누릅니다.",
+    ins4: "설치가 끝나면 바탕 화면의 Komo Hub를 엽니다. 안내 프로젝트가 맨 앞에 있습니다.",
+    need_title: "필요한 것", need1: "Windows 10 또는 11 (64비트)", need2: "DirectX 12를 쓰는 그래픽 장치. 없으면 OpenGL로 돌아갑니다.", need3: "저장 공간 약 150MB",
+    contact: "소식", maker: "제작·문의",
+  },
+  en: {
+    title: "Komo — Make visual novels without code",
+    h1: "With your art and your words, you have a visual novel",
+    lead: "Komo is a visual novel maker for people who do not code. Build each screen by stacking pictures like layers, and write the story one line at a time.",
+    download: "Download Komo 0.9.1", download_short: "Download", download_note: "Windows 10 and 11, 42 MB, free",
+    layer_back: "Background", layer_person: "Character", layer_box: "Dialogue box", who: "Komo", says: "A screen is made by stacking layers like this.",
+    fold_open: "Pull the layers apart", fold_close: "Stack them into one screen", stage_note: "A game screen is three layers placed on top of each other.",
+    steps_title: "How you make one",
+    step1: "Bring in pictures and sounds", step1_text: "Drop in backgrounds, character expressions, music and sound effects. Characters are organized by outfit and expression.",
+    step2: "Write the story line by line", step2_text: "Place dialogue, entrances, background changes and choices in order. Select a line and you see the screen at that moment.",
+    step3: "Export it as a game", step3_text: "One button makes a program file. Whoever receives it plays the game with that file, without Komo.",
+    shot_alt: "Komo introduction video", shot_caption: "A 30-second introduction made from real editor screens.",
+    inside_title: "What is inside",
+    in1: "Screen design", in1_text: "Title, dialogue box, menus and settings are all picture and text layers. Replace them with your own art.",
+    in2: "Variables and conditions", in2_text: "Keep affection, a name, or items as variables, and branch the story on conditions.",
+    in3: "Reading features", in3_text: "Save and load, rewind, dialogue history, auto and skip are there from the start.",
+    in4: "Staging", in4_text: "Background transitions, character moves and shakes, screen effects such as snow, rain and petals, and video intros.",
+    in5: "Gallery and achievements", in5_text: "A gallery for pictures seen and music heard, and achievements.",
+    in6: "Guide project", in6_text: "A tutorial game in which Komo explains everything is installed with it. Open it and take it apart.",
+    plans_title: "Free to use, with a product key if you want one",
+    free: "Free", keyed: "Product key",
+    row_tools: "Making features", all: "All",
+    row_sell: "Selling and sharing your games", yes: "Allowed",
+    row_intro: "When a game starts", intro_free: "The ‘Made with Komo’ video plays once", intro_key: "No video",
+    row_updates: "Updates", updates_free: "Download the new installer and run it", updates_key: "Download the new installer and run it. Your registered key stays",
+    buy: "Send a DM on X", row_price: "Price", price_free: "Free", price_key: "US$8",
+    buy_how: "For the paid option (the code that removes the logo), send a DM to @KomoVN on X. I will tell you how to pay and send the product key once the payment is confirmed. Put the key in the ‘Product key’ box at the bottom of Komo Hub and press ‘Register’.",
+    buy_pay: "Payment is taken by Wise, or by transfer arranged through KakaoTalk open chat.",
+    install_title: "When you install", log_title: "Update log",
+    ins1: "Run the installer.",
+    ins2: "If the blue ‘Windows protected your PC’ screen appears, choose ‘More info’ and then ‘Run anyway’. It appears because the program does not have a signing certificate yet.",
+    ins3: "Answer ‘Yes’ to ‘Do you want to allow this app to make changes to your device?’",
+    ins4: "When it finishes, open Komo Hub on the desktop. The guide project is first in the list.",
+    need_title: "What you need", need1: "Windows 10 or 11 (64-bit)", need2: "A graphics device with DirectX 12. Without one, Komo falls back to OpenGL.", need3: "About 150 MB of disk space",
+    contact: "News", maker: "Made by, contact",
+  },
+  ja: {
+    title: "Komo — コードなしで作るビジュアルノベル",
+    h1: "絵と文章があれば、\nビジュアルノベルになります",
+    lead: "Komoは、コードを書かない人のためのビジュアルノベル制作ツールです。画像をレイヤーのように重ねて画面を作り、物語は一行ずつ書きます。",
+    download: "Komo 0.9.1 をダウンロード", download_short: "ダウンロード", download_note: "Windows 10・11、42MB、無料",
+    layer_back: "背景", layer_person: "キャラクター", layer_box: "セリフ枠", who: "コモ", says: "画面は、こうしてレイヤーを重ねて作ります。",
+    fold_open: "レイヤーに分けて見る", fold_close: "一枚の画面に重ねる", stage_note: "ゲーム画面は、三枚のレイヤーを重ねたものです。",
+    steps_title: "作る順番",
+    step1: "画像と音を取り込みます", step1_text: "背景、キャラクターの表情、音楽と効果音をドラッグして入れます。キャラクターは衣装と表情で整理します。",
+    step2: "物語を一行ずつ書きます", step2_text: "セリフ、登場、背景の切り替え、選択肢を順番に置きます。行を選ぶと、その瞬間の画面がすぐ見えます。",
+    step3: "ゲームとして書き出します", step3_text: "ボタン一つで実行ファイルができます。受け取った人は、Komoなしでそのファイルで遊べます。",
+    shot_alt: "Komoの紹介動画", shot_caption: "実際のエディター画面で作った30秒の紹介動画です。",
+    inside_title: "入っているもの",
+    in1: "画面づくり", in1_text: "タイトル、セリフ枠、メニュー、設定まで、すべての画面が画像と文字のレイヤーです。自分の絵に差し替えられます。",
+    in2: "変数と条件", in2_text: "好感度、名前、持ち物を変数にして、条件で物語を分けます。",
+    in3: "読むための機能", in3_text: "セーブとロード、巻き戻し、セリフ履歴、オート、スキップが最初から入っています。",
+    in4: "演出", in4_text: "背景の切り替え、キャラクターの移動と揺れ、雪・雨・花びらなどの画面効果、動画のイントロ。",
+    in5: "鑑賞と実績", in5_text: "見た絵と聞いた音楽を集めるギャラリーと、実績。",
+    in6: "ガイドプロジェクト", in6_text: "コモが説明するチュートリアルゲームが一緒に入ります。開いて中身を見られます。",
+    plans_title: "無料で使えて、必要ならプロダクトキーを",
+    free: "無料", keyed: "プロダクトキー",
+    row_tools: "制作機能", all: "すべて",
+    row_sell: "作ったゲームの販売・配布", yes: "できます",
+    row_intro: "ゲームの起動時", intro_free: "「Made with Komo」の動画が一度流れます", intro_key: "動画は流れません",
+    row_updates: "アップデート", updates_free: "新しいインストーラーをダウンロードして入れ直します", updates_key: "新しいインストーラーをダウンロードして入れ直します。登録したキーはそのまま残ります",
+    buy: "XでDMを送る", row_price: "価格", price_free: "無料", price_key: "800円",
+    buy_how: "有料のお支払い（ロゴを消すコード）をご希望の方は、Xの@KomoVNにDMを送ってください。お支払い方法をご案内し、入金を確認したあとプロダクトキーをお送りします。キーはKomo Hubの一番下の「プロダクトキー」欄に入れて「登録」を押します。",
+    buy_pay: "お支払いはWise、またはカカオトークのオープンチャットでの振込で受け付けています。",
+    install_title: "インストールするとき", log_title: "アップデート履歴",
+    ins1: "インストーラーを実行します。",
+    ins2: "青い「WindowsによってPCが保護されました」の画面が出たら、「詳細情報」を押してから「実行」を押します。まだ署名の証明書がないプログラムなので出る画面です。",
+    ins3: "「このアプリがデバイスに変更を加えることを許可しますか？」には「はい」を押します。",
+    ins4: "終わったら、デスクトップのKomo Hubを開きます。ガイドプロジェクトが一番前にあります。",
+    need_title: "必要なもの", need1: "Windows 10 または 11（64ビット）", need2: "DirectX 12に対応したグラフィック機器。ない場合はOpenGLで動きます。", need3: "空き容量 約150MB",
+    contact: "お知らせ", maker: "制作・お問い合わせ",
+  },
+};
+
+const stage = document.getElementById("stage"), fold = document.getElementById("fold");
+let lang = "ko";
+
+function link(href, text, cls) {
+  const a = document.createElement("a");
+  a.href = href; a.textContent = text; a.rel = "noopener";
+  if (cls) a.className = cls;
+  return a;
+}
+
+function show(next) {
+  lang = TEXT[next] ? next : "en";
+  const t = TEXT[lang];
+  document.documentElement.lang = lang;
+  document.title = t.title;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t[el.dataset.t]; });
+  document.querySelectorAll("[data-alt]").forEach(el => { el.alt = t[el.dataset.alt]; });
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  document.querySelectorAll("[data-download]").forEach(a => { a.href = LINKS.download; });
+  // 에디터 그림도 고른 언어의 것으로
+  const shot = document.getElementById("shot");
+  shot.setAttribute("aria-label", t.shot_alt);
+  shot.poster = "/assets/editor-" + lang + ".png";
+  shot.src = "/assets/promo-" + lang + ".mp4";
+  // 업데이트 기록: 버전마다 제목 줄과 바뀐 것들
+  document.getElementById("log_list").replaceChildren(...LOG.flatMap(entry => {
+    const dt = document.createElement("dt"), time = document.createElement("time"), dd = document.createElement("dd"), ul = document.createElement("ul");
+    time.dateTime = entry.date;
+    time.textContent = new Date(entry.date).toLocaleDateString(lang, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+    dt.append("Komo " + entry.version, time);
+    ul.append(...entry[lang].map(line => Object.assign(document.createElement("li"), { textContent: line })));
+    dd.append(ul);
+    return [dt, dd];
+  }));
+  // 구매: X 계정으로 메시지를 받는다
+  document.getElementById("buy").replaceChildren(link(LINKS.buy, t.buy, "button small"));
+  const contact = document.getElementById("contact");
+  contact.replaceChildren();
+  if (LINKS.contact) contact.append(t.contact + " ", link(LINKS.contact, LINKS.contact.replace(/^https?:\/\//, "")));
+  setFold();
+}
+
+function setFold() {
+  const flat = stage.classList.contains("flat");
+  fold.textContent = TEXT[lang][flat ? "fold_open" : "fold_close"];
+  fold.setAttribute("aria-pressed", !flat);
+}
+
+fold.addEventListener("click", () => { stage.classList.toggle("flat"); setFold(); });
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => {
+  try { localStorage.setItem("komo-lang", b.dataset.lang); } catch (e) {}
+  location.href = "/" + b.dataset.lang + "/";
+}));
+
+let saved = null;
+try { saved = localStorage.getItem("komo-lang"); } catch (e) {}
+// 언어별 주소(/ko/ 등)에서는 그 언어로 보여 준다.
+// 맨 위 주소로 들어오면 전에 고른 언어 → 브라우저의 언어 순으로 정해 그 언어의 주소로 보낸다
+const here = location.pathname.split("/")[1];
+if (TEXT[here]) show(here);
+else {
+  const want = saved || (navigator.language || "en").slice(0, 2);
+  location.replace("/" + (TEXT[want] ? want : "en") + "/" + location.hash);
+}
+
+// 처음 한 번: 한 장이던 화면이 레이어로 펼쳐진다(움직임을 줄이도록 해 둔 사람에게는 처음부터 펼친 채로)
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) { stage.classList.remove("flat"); setFold(); }
+else setTimeout(() => { stage.classList.remove("flat"); setFold(); }, 700);
+</script>
+</body>
 </html>

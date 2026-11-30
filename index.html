@@ -15,7 +15,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="695">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/icon.png">
+<link rel="icon" href="/assets/icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -76,7 +76,7 @@
   .stage { perspective: 1500px; padding: 40px 0 26px; }
   .stack { position: relative; aspect-ratio: 16 / 9; transform-style: preserve-3d; transform: rotateX(9deg) rotateY(-24deg) rotateZ(1deg); transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
   .layer { position: absolute; inset: 0; border-radius: 8px; overflow: hidden; transition: transform .9s cubic-bezier(.2, .7, .2, 1), box-shadow .9s; box-shadow: 0 0 0 1.5px rgba(46, 139, 240, .9), 0 30px 50px -30px rgba(19, 27, 38, .55); }
-  .layer.back { background: #0f1722 url(assets/studio.jpg) center / cover; transform: translateZ(-120px); }
+  .layer.back { background: #0f1722 url(/assets/studio.jpg) center / cover; transform: translateZ(-120px); }
   .layer.person { transform: translateZ(0); background: rgba(46, 139, 240, .07); }
   .layer.person img { position: absolute; right: 2%; top: 4%; height: 132%; width: auto; }
   .layer.box { transform: translateZ(120px); background: linear-gradient(to top, rgba(12, 22, 38, .96) 0%, rgba(12, 22, 38, .82) 24%, rgba(12, 22, 38, 0) 46%), rgba(46, 139, 240, .05); color: #f1f5fa; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; padding: 0 8% 7%; }
@@ -102,7 +102,7 @@
 
   /* 에디터 화면 */
   .shot { margin: 44px 0 0; }
-  .shot img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 40px 70px -40px rgba(19, 27, 38, .6); }
+  .shot video { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 40px 70px -40px rgba(19, 27, 38, .6); }
   .shot figcaption { margin-top: 16px; font-size: 15px; color: var(--quiet); }
 
   /* 들어 있는 것: 이름과 설명이 나란히 */
@@ -188,7 +188,7 @@
       <div class="stage flat" id="stage">
         <div class="stack">
           <div class="layer back"><span class="tag" data-t="layer_back"></span></div>
-          <div class="layer person"><img src="assets/komo.png" alt=""><span class="tag" data-t="layer_person"></span></div>
+          <div class="layer person"><img src="/assets/komo.png" alt=""><span class="tag" data-t="layer_person"></span></div>
           <div class="layer box"><span class="tag" data-t="layer_box"></span><div class="who" data-t="who"></div><div class="says" data-t="says"></div></div>
         </div>
       </div>
@@ -208,7 +208,7 @@
         <li><h3 data-t="step3"></h3><p data-t="step3_text"></p></li>
       </ol>
       <figure class="shot">
-        <img id="shot" src="assets/editor-ko.png" width="1600" height="926" alt="" data-alt="shot_alt">
+        <video id="shot" width="1280" height="720" autoplay muted loop playsinline controls preload="metadata"></video>
         <figcaption data-t="shot_caption"></figcaption>
       </figure>
     </div>
@@ -315,7 +315,7 @@ const TEXT = {
     step1: "그림과 소리를 가져옵니다", step1_text: "배경, 캐릭터의 표정, 음악과 효과음을 끌어다 넣습니다. 캐릭터는 의상과 표정으로 정리합니다.",
     step2: "이야기를 한 줄씩 적습니다", step2_text: "대사, 등장, 배경 바꾸기, 선택지를 순서대로 놓습니다. 줄을 고르면 그 순간의 화면이 바로 보입니다.",
     step3: "게임으로 내보냅니다", step3_text: "버튼 하나로 실행 파일이 만들어집니다. 받는 사람은 Komo 없이 그 파일로 게임을 합니다.",
-    shot_alt: "Komo 에디터 화면", shot_caption: "실제 에디터 화면입니다. 아래에서 줄을 고르면 위 무대에 그 장면이 나옵니다.",
+    shot_alt: "Komo 소개 영상", shot_caption: "실제 에디터 화면으로 만든 30초 소개 영상입니다.",
     inside_title: "들어 있는 것",
     in1: "화면 꾸미기", in1_text: "타이틀, 대사창, 메뉴, 설정까지 모든 화면이 그림과 글자 레이어입니다. 자기 그림으로 바꾸면 됩니다.",
     in2: "변수와 조건", in2_text: "호감도, 이름, 가진 물건을 변수로 두고, 조건에 따라 이야기를 나눕니다.",
@@ -351,7 +351,7 @@ const TEXT = {
     step1: "Bring in pictures and sounds", step1_text: "Drop in backgrounds, character expressions, music and sound effects. Characters are organized by outfit and expression.",
     step2: "Write the story line by line", step2_text: "Place dialogue, entrances, background changes and choices in order. Select a line and you see the screen at that moment.",
     step3: "Export it as a game", step3_text: "One button makes a program file. Whoever receives it plays the game with that file, without Komo.",
-    shot_alt: "The Komo editor", shot_caption: "This is the real editor. Select a line below and that scene appears on the stage above.",
+    shot_alt: "Komo introduction video", shot_caption: "A 30-second introduction made from real editor screens.",
     inside_title: "What is inside",
     in1: "Screen design", in1_text: "Title, dialogue box, menus and settings are all picture and text layers. Replace them with your own art.",
     in2: "Variables and conditions", in2_text: "Keep affection, a name, or items as variables, and branch the story on conditions.",
@@ -387,7 +387,7 @@ const TEXT = {
     step1: "画像と音を取り込みます", step1_text: "背景、キャラクターの表情、音楽と効果音をドラッグして入れます。キャラクターは衣装と表情で整理します。",
     step2: "物語を一行ずつ書きます", step2_text: "セリフ、登場、背景の切り替え、選択肢を順番に置きます。行を選ぶと、その瞬間の画面がすぐ見えます。",
     step3: "ゲームとして書き出します", step3_text: "ボタン一つで実行ファイルができます。受け取った人は、Komoなしでそのファイルで遊べます。",
-    shot_alt: "Komoのエディター", shot_caption: "実際のエディター画面です。下で行を選ぶと、上の舞台にその場面が出ます。",
+    shot_alt: "Komoの紹介動画", shot_caption: "実際のエディター画面で作った30秒の紹介動画です。",
     inside_title: "入っているもの",
     in1: "画面づくり", in1_text: "タイトル、セリフ枠、メニュー、設定まで、すべての画面が画像と文字のレイヤーです。自分の絵に差し替えられます。",
     in2: "変数と条件", in2_text: "好感度、名前、持ち物を変数にして、条件で物語を分けます。",
@@ -434,7 +434,10 @@ function show(next) {
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   document.querySelectorAll("[data-download]").forEach(a => { a.href = LINKS.download; });
   // 에디터 그림도 고른 언어의 것으로
-  document.getElementById("shot").src = "assets/editor-" + lang + ".png";
+  const shot = document.getElementById("shot");
+  shot.setAttribute("aria-label", t.shot_alt);
+  shot.poster = "/assets/editor-" + lang + ".png";
+  shot.src = "/assets/promo-" + lang + ".mp4";
   // 업데이트 기록: 버전마다 제목 줄과 바뀐 것들
   document.getElementById("log_list").replaceChildren(...LOG.flatMap(entry => {
     const dt = document.createElement("dt"), time = document.createElement("time"), dd = document.createElement("dd"), ul = document.createElement("ul");
@@ -461,14 +464,20 @@ function setFold() {
 
 fold.addEventListener("click", () => { stage.classList.toggle("flat"); setFold(); });
 document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => {
-  show(b.dataset.lang);
-  try { localStorage.setItem("komo-lang", lang); } catch (e) {}
+  try { localStorage.setItem("komo-lang", b.dataset.lang); } catch (e) {}
+  location.href = "/" + b.dataset.lang + "/";
 }));
 
 let saved = null;
 try { saved = localStorage.getItem("komo-lang"); } catch (e) {}
-// 주소의 ?lang= → 전에 고른 언어 → 브라우저의 언어 순으로 정한다
-show(new URLSearchParams(location.search).get("lang") || saved || (navigator.language || "en").slice(0, 2));
+// 언어별 주소(/ko/ 등)에서는 그 언어로 보여 준다.
+// 맨 위 주소로 들어오면 전에 고른 언어 → 브라우저의 언어 순으로 정해 그 언어의 주소로 보낸다
+const here = location.pathname.split("/")[1];
+if (TEXT[here]) show(here);
+else {
+  const want = saved || (navigator.language || "en").slice(0, 2);
+  location.replace("/" + (TEXT[want] ? want : "en") + "/" + location.hash);
+}
 
 // 처음 한 번: 한 장이던 화면이 레이어로 펼쳐진다(움직임을 줄이도록 해 둔 사람에게는 처음부터 펼친 채로)
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) { stage.classList.remove("flat"); setFold(); }
