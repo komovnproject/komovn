@@ -48,8 +48,8 @@ for lang, (title, text, image) in CHAT.items():
         (r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{title}">'),
         (r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{text}">'),
         (r'<meta property="og:image" content="[^"]*">', f'<meta property="og:image" content="https://komovn.com/assets/{image}">'),
-        # 썸네일 크기(1200x630)를 함께 적어 둔다
-        (r'<meta name="twitter:card" content="[^"]*">', '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">'),
+        # 썸네일 크기(2400x1260 = 1200x630의 두 배 해상도)를 함께 적어 둔다
+        (r'<meta name="twitter:card" content="[^"]*">', '<meta property="og:image:width" content="2400">\n<meta property="og:image:height" content="1260">\n<meta name="twitter:card" content="summary_large_image">'),
     ]:
         page, n = re.subn(pattern, new, page)
         assert n == 1, (lang, pattern)
