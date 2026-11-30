@@ -129,6 +129,7 @@
     <h2 id="writeTitle">메시지 쓰기</h2>
     <div class="row"><span>보낸 사람</span><div class="who"><button id="sideIn">상대</button><button id="sideOut">나</button></div></div>
     <label class="row"><span>보낸 시간</span><input type="time" id="time"></label>
+    <label class="row" id="readRow"><span>읽음 표시</span><input type="checkbox" id="readOn"></label>
     <textarea id="text" placeholder="메시지를 적으세요" aria-label="메시지"></textarea>
     <div class="pair"><button class="button light" id="photoBtn">사진 넣기</button><img id="thumb" alt="" hidden><button class="link" id="photoOff" hidden>사진 빼기</button></div>
     <input type="file" accept="image/*" id="photoFile" hidden>
@@ -231,7 +232,8 @@ const FONTS = { "GowunDodum-Regular.ttf": "고운돋움", "GowunBatang-Regular.t
 const FRAME_LOOK =[["", [["color", "color", "색"], ["radius", "range", "모서리 둥글기", [0, 56]], ["bezel", "range", "두께", [4, 40]], ["camera", "select", "카메라", { none: "없음", island: "알약", hole: "점", notch: "노치" }]]]];
 
 const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"); };
-const newDraft = () => ({ side: "in", time: "14:30", text: "", photo: null, edit: null });
+// read: 내가 보낸 메시지에 읽음 표시를 붙일지(디자인의 "읽음 표시"가 있을 때 보인다)
+const newDraft = () => ({ side: "in", time: "14:30", text: "", photo: null, edit: null, read: true });
 let state = {
   preset: "A", custom: { ...PRESETS.A }, frameKind: "round", frameCustom: { color: "#c9b8a6", radius: 38, bezel: 12, camera: "hole" },
   fontFiles: {}, type: { mine: { font: "", size: 16 }, other: { font: "", size: 16 }, name: { font: "", size: 13 } }, name: SAMPLE[0], date: today(), profile: null, draft: newDraft(),
@@ -328,7 +330,7 @@ function paintFoot(g, H, d, plain) { // plain: 입력 칸의 안내 글은 빼�
 }
 function paintBack(g, H, d) { g.fillStyle = d.bg; g.fillRect(0, 0, W, H); const img = pics.get(d.bgImage); if (img) cover(g, img, 0, 0, W, H); }
 
-const stamp = (m, d) => m.side === "out" && d.read ? (d.read === "읽음" ? T("읽음") + " " + m.time : m.time + " ✓✓") : m.time;
+const stamp = (m, d) => m.side === "out" && d.read && m.read !== false ? (d.read === "읽음" ? T("읽음") + " " + m.time : m.time + " ✓✓") : m.time;
 function layout(g, d) {
   const faces = d.avatar !== "none", nameSize = state.type.name.size;
   let y = headH(d) + 48;
@@ -489,6 +491,7 @@ function refresh() {
   syncType();
   const d = state.draft, editing = d.edit !== null;
   $("name").value = state.name; $("date").value = state.date; $("time").value = d.time; if ($("text").value !== d.text) $("text").value = d.text;
+  $("readRow").hidden = d.side !== "out"; $("readOn").checked = d.read !== false;
   $("sideIn").setAttribute("aria-pressed", d.side === "in"); $("sideOut").setAttribute("aria-pressed", d.side === "out");
   $("writeTitle").textContent = T(editing ? "메시지 고치기" : "메시지 쓰기"); $("add").textContent = T(editing ? "고친 대로 바꾸기" : "메시지 넣기");
   $("cancel").hidden = $("del").hidden = !editing; $("thumb").hidden = $("photoOff").hidden = !d.photo; if (d.photo) $("thumb").src = d.photo;
@@ -545,6 +548,7 @@ $("profileOff").onclick = () => { state.profile = null; changed(); };
 $("photoOff").onclick = () => { state.draft.photo = null; changed(); };
 $("name").oninput = () => { state.name = $("name").value; changed(); };
 $("date").onchange = () => { if ($("date").value) state.date = $("date").value; changed(); };
+$("readOn").onchange = () => { state.draft.read = $("readOn").checked; changed(); };
 $("time").oninput = () => { state.draft.time = $("time").value; changed(); };
 $("text").oninput = () => { state.draft.text = $("text").value; changed(); };
 $("sideIn").onclick = () => { state.draft.side = "in"; changed(); };
@@ -556,8 +560,9 @@ $("del").onclick = () => { state.messages.splice(state.draft.edit, 1); resetDraf
 $("add").onclick = () => {
   const d = state.draft;
   if (!d.text.trim() && !d.photo) { toast("메시지를 적거나 사진을 넣어 주세요."); $("text").focus(); return; }
-  const m = { side: d.side, time: d.time || "00:00", text: d.text.trim() ? d.text : "", photo: d.photo };
-  if (d.edit === null) state.messages.push(m); else state.messages[d.edit] = m;
+  const m = { side: d.side, time: d.time || "00:00", text: d.text.trim() ? d.text : "", photo: d.photo, read: d.read !== false };
+  // 새 메시지가 이어지면 앞의 메시지들은 읽은 것이 된다(읽음 표시를 꺼 둔 것도 켜진다)
+  if (d.edit === null) { state.messages.forEach(old => old.read = true); state.messages.push(m); } else state.messages[d.edit] = m;
   resetDraft(); changed(); $("view").scrollTop = $("view").scrollHeight; $("text").focus({ preventScroll: true });
 };
 $("text").onkeydown = e => { if (!e.isComposing && (e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); $("add").click(); } };
