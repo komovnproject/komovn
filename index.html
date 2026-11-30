@@ -38,7 +38,11 @@
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.7; word-break: keep-all; }
   :lang(ja) body { word-break: normal; line-break: strict; }
   /* 줄바꿈: 마지막 줄에 한두 낱말만 남지 않게. 줄 길이를 고르게 나눈다(여섯 줄이 넘는 긴 글은 브라우저가 그대로 둔다) */
-  h1, h2, h3, p, td, th, dt, dd, li, figcaption { text-wrap: balance; }
+  h1, h2, h3, td, th, dt, figcaption { text-wrap: balance; }
+  /* 긴 글은 끝줄만 다듬는다. 고르게 나누기(balance)를 쓰면 브라우저에 따라 줄이 칸보다 길어져 옆 칸에 가려졌다 */
+  p, dd, li { text-wrap: pretty; }
+  /* 나란히 놓인 칸은 안의 글 때문에 넓어지지 않게: 글이 칸 안에서 줄바꿈된다 */
+  .steps > *, .inside > *, .install > * { min-width: 0; }
   /* 일본어는 낱말 사이가 붙어 있어서, 문절(말 덩어리) 단위로 끊는다 */
   :lang(ja) :is(h1, h2, h3, p, td, th, dt, dd, li, figcaption) { word-break: auto-phrase; }
   a { color: inherit; }
