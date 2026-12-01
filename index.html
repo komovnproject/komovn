@@ -54,7 +54,10 @@
 
   /* 맨 위 */
   .top { display: flex; align-items: center; gap: 20px; padding: 22px 0; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; text-decoration: none; margin-right: auto; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; text-decoration: none; }
+  /* Komo 글씨 바로 옆의 X 아이콘: 공식 계정으로 간다 */
+  .x { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; margin: 0 auto 0 -8px; }
+  .x:hover { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
   .brand img { width: 34px; height: 34px; border-radius: 8px; }
   .tool { font-size: 15px; text-decoration: none; padding: 6px 10px; border-radius: 6px; }
   .tool:hover { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
@@ -168,8 +171,8 @@
 <body>
 <header class="wrap top">
   <a class="brand" href="#">Komo</a>
+  <a class="x" href="https://x.com/KomoVN" target="_blank" rel="noopener" aria-label="X @KomoVN" title="X @KomoVN"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
   <a class="tool" data-chat href="/chat/" data-t="chat_link"></a>
-  <a class="tool" href="https://x.com/KomoVN" target="_blank" rel="noopener">X @KomoVN</a>
   <div class="langs" role="group" aria-label="Language">
     <button type="button" data-lang="ko">한국어</button>
     <button type="button" data-lang="en">English</button>
