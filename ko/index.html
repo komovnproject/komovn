@@ -286,7 +286,7 @@
 
 <footer>
   <div class="wrap cols">
-    <div>Komo 0.9.3 · <span data-t="maker"></span> <a href="mailto:komovnproject@gmail.com">komovnproject@gmail.com</a></div>
+    <div>Komo 0.9.2 · <span data-t="maker"></span> <a href="mailto:komovnproject@gmail.com">komovnproject@gmail.com</a></div>
     <div id="contact"></div>
   </div>
 </footer>
@@ -294,17 +294,13 @@
 <script>
 // ── 여기만 고치면 됩니다 ─────────────────────────────────────────────
 const LINKS = {
-  // 설치 파일의 주소. 새 버전을 내면 v0.9.3과 파일 이름의 숫자를 함께 바꾼다
-  download: "https://github.com/komovnproject/komovn/releases/download/v0.9.3/Komo-Setup-0.9.3.exe",
+  // 설치 파일의 주소. 새 버전을 내면 v0.9.2와 파일 이름의 숫자를 함께 바꾼다
+  download: "https://github.com/komovnproject/komovn/releases/download/v0.9.2/Komo-Setup-0.9.2.exe",
   buy: "https://x.com/KomoVN",        // 제품 키를 사려는 사람이 메시지(DM)를 보내는 X 계정
   contact: "https://x.com/KomoVN",                        // X(트위터) 계정 주소. 비워 두면 보이지 않습니다
 };
 // 업데이트 기록. 새 버전을 내면 맨 위에 한 묶음을 더합니다(날짜는 연-월-일)
 const LOG = [
-  { version: "0.9.3", date: "2026-12-01",
-    ko: ["새 버전으로 바꾼 뒤 허브를 처음 켜면 그 버전의 안내 프로젝트가 프로젝트 목록에 놓입니다. 전에 쓰던 안내 프로젝트는 그대로 두고 새 프로젝트로 놓입니다.", "쓸 수 없는 폴더에 있는 프로젝트를 열면 아무 말 없이 닫히던 것을 고쳤습니다. 이제 안내 창이 뜹니다."],
-    en: ["After you update, the first time you open the Hub it puts that version's guide project in your project list. Your earlier guide project is kept, and the new one is added as a separate project.", "Fixed: opening a project in a folder Komo cannot write to closed without a word. It now shows a message."],
-    ja: ["新しいバージョンにしたあと、最初にハブを開くと、そのバージョンのガイドプロジェクトがプロジェクト一覧に置かれます。前のガイドプロジェクトはそのまま残り、新しいものは別のプロジェクトとして置かれます。", "書き込めないフォルダーにあるプロジェクトを開くと、何も表示せずに閉じていた問題を直しました。メッセージが出るようになりました。"] },
   { version: "0.9.2", date: "2026-11-30",
     ko: ["목록 줄의 말풍선이 글 길이에 맞게 줄고 늘어납니다. 줄의 글자 레이어에서 \"글 길이에 맞추기\"를 켜면 됩니다.", "화면을 띄운 뒤에 목록에 넣는 줄은, 누를 때마다 화면이 열린 채로 하나씩 들어갑니다. 메시지를 주고받는 장면을 만들 수 있습니다.", "안내 프로젝트의 메시지 화면을 휴대폰 모양으로 바꿨습니다.", "이 사이트에 챗 화면 에디터가 생겼습니다. 휴대폰 채팅 화면을 만들어 그림으로 저장하거나 Komo에 넣을 수 있습니다."],
     en: ["Bubbles in list rows now shrink and grow to fit their text. Turn on \"Fit to text\" on the row's text layer.", "Lines that put items in a list right after a screen is shown now run one per click while the screen stays open, so you can stage a message exchange.", "The message screen in the guide project now looks like a phone.", "This site now has a Chat Screen Editor. Design a phone chat screen, then save it as a picture or put it in Komo."],
@@ -323,7 +319,7 @@ const TEXT = {
     title: "Komo — 코딩 없이 만드는 비주얼 노벨",
     h1: "그림과 글만 있으면, 비주얼 노벨이 됩니다",
     lead: "Komo는 코딩을 하지 않는 사람을 위한 비주얼 노벨 제작 도구입니다. 그림을 레이어처럼 쌓아 화면을 만들고, 이야기는 한 줄씩 적습니다.",
-    download: "Komo 0.9.3 내려받기", download_short: "내려받기", chat_link: "챗 화면 에디터", download_note: "Windows 10·11 · 42MB · 무료",
+    download: "Komo 0.9.2 내려받기", download_short: "내려받기", chat_link: "챗 화면 에디터", download_note: "Windows 10·11 · 42MB · 무료",
     layer_back: "배경", layer_person: "캐릭터", layer_box: "대사창", who: "코모", says: "화면은 이렇게 레이어를 쌓아서 만들어요.",
     fold_open: "레이어로 펼쳐 보기", fold_close: "한 화면으로 겹쳐 보기", stage_note: "게임 화면은 레이어 세 장을 겹친 것입니다.",
     steps_title: "만드는 순서",
@@ -359,7 +355,7 @@ const TEXT = {
     title: "Komo — Make visual novels without code",
     h1: "With your art and your words, you have a visual novel",
     lead: "Komo is a visual novel maker for people who do not code. Build each screen by stacking pictures like layers, and write the story one line at a time.",
-    download: "Download Komo 0.9.3", download_short: "Download", chat_link: "Chat Screen Editor", download_note: "Windows 10 and 11, 42 MB, free",
+    download: "Download Komo 0.9.2", download_short: "Download", chat_link: "Chat Screen Editor", download_note: "Windows 10 and 11, 42 MB, free",
     layer_back: "Background", layer_person: "Character", layer_box: "Dialogue box", who: "Komo", says: "A screen is made by stacking layers like this.",
     fold_open: "Pull the layers apart", fold_close: "Stack them into one screen", stage_note: "A game screen is three layers placed on top of each other.",
     steps_title: "How you make one",
@@ -395,7 +391,7 @@ const TEXT = {
     title: "Komo — コードなしで作るビジュアルノベル",
     h1: "絵と文章があれば、\nビジュアルノベルになります",
     lead: "Komoは、コードを書かない人のためのビジュアルノベル制作ツールです。画像をレイヤーのように重ねて画面を作り、物語は一行ずつ書きます。",
-    download: "Komo 0.9.3 をダウンロード", download_short: "ダウンロード", chat_link: "チャット画面エディター", download_note: "Windows 10・11、42MB、無料",
+    download: "Komo 0.9.2 をダウンロード", download_short: "ダウンロード", chat_link: "チャット画面エディター", download_note: "Windows 10・11、42MB、無料",
     layer_back: "背景", layer_person: "キャラクター", layer_box: "セリフ枠", who: "コモ", says: "画面は、こうしてレイヤーを重ねて作ります。",
     fold_open: "レイヤーに分けて見る", fold_close: "一枚の画面に重ねる", stage_note: "ゲーム画面は、三枚のレイヤーを重ねたものです。",
     steps_title: "作る順番",
