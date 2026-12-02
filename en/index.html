@@ -23,19 +23,20 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Shippori+Mincho:wght@700&display=swap">
 <style>
   :root {
-    --paper: #eef2f6;      /* 차가운 종이 */
-    --ink: #131b26;        /* Komo의 남색 */
-    --blue: #2e8bf0;       /* Komo의 파랑 */
-    --wash: #d5e5f8;       /* 옅은 파랑 */
-    --line: #c6d1dd;
-    --quiet: #536376;
+    --paper: #0b111b;      /* 한밤의 남색 */
+    --ink: #e8eef7;        /* 글자색 */
+    --blue: #4aa0ff;       /* 빛나는 파랑 */
+    --wash: #14233a;       /* 옅은 파랑 면 */
+    --line: #25344a;
+    --quiet: #9fb0c6;
+    --card: #111b2b;
     --body: "Pretendard JP", "Pretendard", "Malgun Gothic", "Yu Gothic UI", system-ui, sans-serif;
     --display: "Nanum Myeongjo", "Shippori Mincho", "Batang", serif;
   }
   :lang(ja) { --display: "Shippori Mincho", "Yu Mincho", serif; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.7; word-break: keep-all; }
+  body { margin: 0; background: linear-gradient(#111d2f 0, #0b111b 680px) no-repeat, var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.7; word-break: keep-all; }
   :lang(ja) body { word-break: normal; line-break: strict; }
   /* 줄바꿈: 마지막 줄에 한두 낱말만 남지 않게. 줄 길이를 고르게 나눈다(여섯 줄이 넘는 긴 글은 브라우저가 그대로 둔다) */
   h1, h2, h3, td, th, dt, figcaption { text-wrap: balance; }
@@ -52,29 +53,31 @@
   h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.3; }
   p { margin: 0; }
 
-  /* 맨 위 */
-  .top { display: flex; align-items: center; gap: 20px; padding: 22px 0; }
+  /* 맨 위: 스크롤해도 따라온다(내려받기 단추를 언제든 누를 수 있게) */
+  .bar { position: sticky; top: 0; z-index: 10; background: rgba(11, 17, 27, .88); backdrop-filter: blur(8px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+  .bar.lifted { border-bottom-color: var(--line); }
+  .top { display: flex; align-items: center; gap: 20px; padding: 14px 0; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; text-decoration: none; }
   /* Komo 글씨 바로 옆의 X 아이콘: 공식 계정으로 간다 */
   .x { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; margin: 0 auto 0 -8px; }
-  .x:hover { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  .x:hover { background: var(--wash); box-shadow: inset 0 0 0 1px var(--line); }
   .brand img { width: 34px; height: 34px; border-radius: 8px; }
   .tool { font-size: 15px; text-decoration: none; padding: 6px 10px; border-radius: 6px; }
-  .tool:hover { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  .tool:hover { background: var(--wash); box-shadow: inset 0 0 0 1px var(--line); }
   .langs { display: flex; gap: 2px; }
   .langs button { font: inherit; font-size: 15px; background: none; border: 0; padding: 6px 10px; border-radius: 6px; color: var(--quiet); cursor: pointer; }
-  .langs button[aria-pressed="true"] { color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  .langs button[aria-pressed="true"] { color: var(--ink); background: var(--wash); box-shadow: inset 0 0 0 1px var(--line); }
 
-  .button { display: inline-block; font: inherit; font-weight: 700; text-decoration: none; background: var(--ink); color: #fff; padding: 15px 26px; border-radius: 10px; border: 0; cursor: pointer; }
-  .button:hover { background: #1e2c3f; }
+  .button { display: inline-block; font: inherit; font-weight: 700; text-decoration: none; background: #2a74d2; color: #fff; padding: 15px 28px; border-radius: 999px; border: 0; cursor: pointer; }
+  .button:hover { background: #3d86e6; }
   .button.small { padding: 9px 16px; font-size: 15px; }
-  .button.plain { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
-  .button.plain:hover { background: #fff; }
+  .button.plain { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px #4a5d78; }
+  .button.plain:hover { background: var(--wash); }
 
   /* 첫 화면: 왼쪽에 말, 오른쪽에 레이어로 펼친 게임 화면 */
-  .hero { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; padding: 56px 0 96px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; padding: 56px 0 72px; }
   .hero h1 { font-size: clamp(32px, 4.1vw, 50px); line-height: 1.28; white-space: pre-line; }
-  .hero .lead { margin-top: 22px; font-size: 19px; color: #2b3a4c; max-width: 30em; }
+  .hero .lead { margin-top: 22px; font-size: 19px; color: #b9c8da; max-width: 30em; }
   .hero .get { margin-top: 34px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
   .hero .note { font-size: 15px; color: var(--quiet); }
 
@@ -91,68 +94,100 @@
   /* 겹쳐 보기: 한 장의 게임 화면으로 */
   .stage.flat .stack { transform: none; }
   .stage.flat .layer { transform: translateZ(0); box-shadow: none; background-color: transparent; }
-  .stage.flat .layer.back { box-shadow: 0 30px 50px -30px rgba(19, 27, 38, .55); }
+  .stage.flat .layer.back { box-shadow: 0 30px 60px -30px #000; }
   .stage.flat .tag { opacity: 0; }
-  .stage-foot { display: flex; align-items: center; gap: 14px; margin-top: 30px; font-size: 15px; color: var(--quiet); }
+  .stage-foot { display: flex; align-items: center; gap: 14px 20px; margin-top: 30px; font-size: 15px; color: var(--quiet); }
+  /* 켜고 끄는 스위치: 레이어로 펼쳐 보기 */
+  .switch { display: inline-flex; align-items: center; gap: 10px; font: inherit; font-size: 15px; font-weight: 700; color: var(--ink); background: none; border: 0; padding: 4px 0; cursor: pointer; flex: none; }
+  .switch i { position: relative; width: 44px; height: 26px; border-radius: 13px; background: #3a4a62; transition: background .2s; flex: none; }
+  .switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(19, 27, 38, .35); transition: transform .2s; }
+  .switch[aria-checked="true"] i { background: var(--blue); }
+  .switch[aria-checked="true"] i::after { transform: translateX(18px); }
 
-  section { padding: 84px 0; }
-  .ruled { border-top: 1.5px solid var(--ink); }
+  section { padding: 14px 0; }
+  /* 구역마다 둥근 카드 하나 */
+  .ruled { border-top: 0; }
+  section.ruled > .wrap { background: var(--card); border-radius: 32px; padding: 52px 56px; box-shadow: inset 0 0 0 1px var(--line), 0 30px 60px -44px #000; }
 
   /* 세 단계: 실제로 이 순서로 한다 */
   .steps { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; counter-reset: step; }
   .steps li { counter-increment: step; }
   .steps li::before { content: counter(step); font-family: var(--display); font-size: 54px; line-height: 1; color: var(--blue); display: block; margin-bottom: 14px; }
   .steps h3 { font-size: 21px; margin: 0 0 8px; }
-  .steps p { color: #2b3a4c; }
+  .steps p { color: #b9c8da; }
 
   /* 에디터 화면 */
   .shot { margin: 44px 0 0; }
-  .shot video { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 40px 70px -40px rgba(19, 27, 38, .6); }
+  /* 영상이 오기 전에는 같은 크기의 빈 틀이 은은하게 움직인다 */
+  .shot video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 20px; box-shadow: 0 40px 70px -40px #000; background: linear-gradient(100deg, #14233a 30%, #1c3050 50%, #14233a 70%) 0 0 / 250% 100%; animation: wait 1.4s linear infinite; }
+  .shot video.ready { animation: none; background: #0b111b; }
+  @keyframes wait { to { background-position: -150% 0; } }
   .shot figcaption { margin-top: 16px; font-size: 15px; color: var(--quiet); }
 
   /* 들어 있는 것: 이름과 설명이 나란히 */
   .inside { margin: 40px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
   .inside div { display: grid; grid-template-columns: 9.5em 1fr; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--line); }
   .inside dt { font-weight: 700; }
-  .inside dd { margin: 0; color: #2b3a4c; }
+  .inside dd { margin: 0; color: #b9c8da; }
+
+  /* 부가기능: 고르는 카드 목록. 도구가 늘면 카드가 한 장씩 늘어난다 */
+  .tools { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .tools a { display: block; height: 100%; text-decoration: none; background: #0f1826; border-radius: 22px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .2s, transform .2s; }
+  .tools a:hover { box-shadow: inset 0 0 0 1.5px var(--blue); transform: translateY(-3px); }
+  .tools img { display: block; width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; }
+  .tools .body { padding: 20px 24px 24px; }
+  .tools h3 { font-size: 20px; margin: 0 0 6px; }
+  .tools p { color: #b9c8da; font-size: 16px; }
+  .tools .open { display: inline-block; margin-top: 14px; font-weight: 700; color: var(--blue); }
+  .tools-note { margin-top: 22px; font-size: 15px; color: var(--quiet); }
 
   /* 무료와 제품 키 */
   .plans { width: 100%; border-collapse: collapse; margin-top: 40px; }
   .plans th, .plans td { text-align: left; padding: 16px 18px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .plans thead th { font-family: var(--display); font-size: 22px; border-bottom: 1.5px solid var(--ink); }
+  .plans thead th { font-family: var(--display); font-size: 22px; border-bottom: 1.5px solid #4a5d78; }
   .plans tbody th { font-weight: 400; color: var(--quiet); width: 34%; }
   .plans .buy { border-bottom: 0; padding-top: 22px; }
   .button { white-space: nowrap; }
-  .log { margin: 36px 0 0; max-width: 46em; }
-  .log dt { display: flex; align-items: baseline; gap: 14px; font-family: var(--display); font-size: 24px; margin-top: 30px; }
-  .log dt:first-child { margin-top: 0; }
-  .log dt time { font-family: var(--body); font-size: 15px; color: var(--quiet); }
-  .log dd { margin: 8px 0 0; }
-  .log ul { margin: 0; padding-left: 1.2em; color: #2b3a4c; }
+  /* 업데이트 기록: 가장 새 것만 펼쳐 두고 나머지는 접어 둔다 */
+  .log { margin: 36px 0 0; max-width: 46em; border-top: 1px solid var(--line); }
+  .log details { border-bottom: 1px solid var(--line); }
+  .log summary { display: flex; align-items: baseline; gap: 14px; padding: 16px 0; cursor: pointer; list-style: none; font-family: var(--display); font-size: 22px; font-weight: 800; }
+  .log summary::-webkit-details-marker { display: none; }
+  .log summary::after { content: ""; margin-left: auto; align-self: center; width: 9px; height: 9px; border-right: 2px solid var(--quiet); border-bottom: 2px solid var(--quiet); transform: rotate(45deg); transition: transform .2s; }
+  .log details[open] summary::after { transform: rotate(225deg); }
+  .log summary time { font-family: var(--body); font-weight: 400; font-size: 15px; color: var(--quiet); }
+  .log ul { margin: 0 0 20px; padding-left: 1.2em; color: #b9c8da; }
   .pay { margin-top: 10px; color: var(--quiet); font-size: 14px; }
-  .how { margin-top: 26px; max-width: 46em; color: #2b3a4c; }
+  .how { margin-top: 26px; max-width: 46em; color: #b9c8da; }
 
   /* 설치 */
   .install { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; margin-top: 40px; }
   .install ol { margin: 0; padding-left: 1.3em; }
   .install li { margin-bottom: 12px; }
   .install li::marker { font-weight: 700; color: var(--blue); }
-  .aside { background: #fff; border-radius: 10px; padding: 24px 26px; box-shadow: inset 0 0 0 1px var(--line); }
+  .aside { background: var(--wash); border-radius: 20px; padding: 24px 26px; }
   .aside h3 { margin: 0 0 8px; font-size: 18px; }
-  .aside ul { margin: 0; padding-left: 1.2em; color: #2b3a4c; }
+  .aside ul { margin: 0; padding-left: 1.2em; color: #b9c8da; }
 
-  footer { background: var(--ink); color: #c9d5e2; padding: 44px 0 56px; font-size: 15px; }
+  footer { background: #070b12; color: #c9d5e2; margin-top: 28px; padding: 44px 0 56px; font-size: 15px; }
   footer .cols { display: flex; flex-wrap: wrap; gap: 14px 48px; justify-content: space-between; }
   footer a { color: #fff; }
+  /* 주소 복사 단추와 알림 */
+  .copy { font: inherit; font-size: 13px; color: #fff; background: none; border: 1px solid #5d7189; border-radius: 6px; padding: 1px 9px; margin-left: 8px; cursor: pointer; }
+  .copy:hover { background: rgba(255, 255, 255, .1); }
+  .toast { position: fixed; left: 50%; bottom: 28px; translate: -50% 20px; opacity: 0; pointer-events: none; background: #e8eef7; color: #0b111b; padding: 11px 20px; border-radius: 10px; font-size: 15px; box-shadow: 0 12px 30px -10px rgba(19, 27, 38, .6); transition: opacity .2s, translate .2s; z-index: 20; }
+  .toast.on { opacity: 1; translate: -50% 0; }
 
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; gap: 20px; padding: 28px 0 64px; }
     .steps, .inside, .install { grid-template-columns: 1fr; gap: 28px; }
     .inside { gap: 0; }
     .inside div { grid-template-columns: 1fr; gap: 4px; }
-    section { padding: 60px 0; }
+    section { padding: 10px 0; }
+    section.ruled > .wrap { padding: 32px 22px; border-radius: 24px; }
     .plans tbody th { width: 30%; }
     /* 좁은 화면: 위쪽 내려받기 버튼은 바로 아래에 같은 것이 있으니 숨기고, 레이어는 덜 벌린다 */
+    .bar { position: static; }
     .top { gap: 6px 10px; flex-wrap: wrap; }
     .top .button { display: none; }
     .stage { padding: 26px 18px 12px; overflow: hidden; }
@@ -163,23 +198,24 @@
     .plans th, .plans td { padding: 12px 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .stack, .layer, .tag { transition: none; }
+    .stack, .layer, .tag, .switch i, .switch i::after, .toast, .log summary::after, .tools a { transition: none; }
+    .shot video { animation: none; }
     html { scroll-behavior: auto; }
   }
 </style>
 </head>
 <body>
-<header class="wrap top">
+<header class="bar" id="bar"><div class="wrap top">
   <a class="brand" href="#">Komo</a>
   <a class="x" href="https://x.com/KomoVN" target="_blank" rel="noopener" aria-label="X @KomoVN" title="X @KomoVN"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-  <a class="tool" data-chat href="/chat/" data-t="chat_link"></a>
+  <a class="tool" href="#tools" data-t="tools_nav"></a>
   <div class="langs" role="group" aria-label="Language">
     <button type="button" data-lang="ko">한국어</button>
     <button type="button" data-lang="en">English</button>
     <button type="button" data-lang="ja">日本語</button>
   </div>
   <a class="button small" data-download href="#" data-t="download_short"></a>
-</header>
+</div></header>
 
 <main>
   <div class="wrap hero">
@@ -200,7 +236,7 @@
         </div>
       </div>
       <div class="stage-foot">
-        <button class="button small plain" type="button" id="fold" aria-pressed="false"></button>
+        <button class="switch" type="button" id="fold" role="switch" aria-checked="false"><i></i><span data-t="fold_open"></span></button>
         <span data-t="stage_note"></span>
       </div>
     </div>
@@ -232,6 +268,14 @@
         <div><dt data-t="in5"></dt><dd data-t="in5_text"></dd></div>
         <div><dt data-t="in6"></dt><dd data-t="in6_text"></dd></div>
       </dl>
+    </div>
+  </section>
+
+  <section class="ruled" id="tools">
+    <div class="wrap">
+      <h2 data-t="tools_title"></h2>
+      <p class="how" data-t="tools_lead"></p>
+      <ul class="tools" id="tool_list"></ul>
     </div>
   </section>
 
@@ -279,7 +323,7 @@
   <section class="ruled" id="log">
     <div class="wrap">
       <h2 data-t="log_title"></h2>
-      <dl class="log" id="log_list"></dl>
+      <div class="log" id="log_list"></div>
     </div>
   </section>
 </main>
@@ -290,6 +334,7 @@
     <div id="contact"></div>
   </div>
 </footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 // ── 여기만 고치면 됩니다 ─────────────────────────────────────────────
@@ -299,6 +344,11 @@ const LINKS = {
   buy: "https://x.com/KomoVN",        // 제품 키를 사려는 사람이 메시지(DM)를 보내는 X 계정
   contact: "https://x.com/KomoVN",                        // X(트위터) 계정 주소. 비워 두면 보이지 않습니다
 };
+// 부가기능 목록. 에디터를 새로 만들면 여기에 한 줄을 더하고, 글(tool_<id>_name · tool_<id>_text)을 세 언어에 적는다.
+// 주소와 그림의 {lang}은 지금 언어(ko·en·ja)로 바뀐다
+const TOOLS = [
+  { id: "chat", href: "/{lang}/chat/", image: "/assets/thumb-chat-{lang}.jpg" },
+];
 // 업데이트 기록. 새 버전을 내면 맨 위에 한 묶음을 더합니다(날짜는 연-월-일)
 const LOG = [
   { version: "0.10.1", date: "2026-12-02",
@@ -328,6 +378,9 @@ const LOG = [
 
 const TEXT = {
   ko: {
+    tools_nav: "부가기능", tools_title: "부가기능", tools_lead: "Komo와 함께 쓰는 도구입니다. 필요한 것을 골라 쓰세요. 앞으로 하나씩 더해집니다.", tools_open: "열기",
+    tool_chat_name: "챗 화면 에디터", tool_chat_text: "휴대폰 채팅 화면을 원하는 디자인으로 만들어 그림으로 저장하거나 Komo 게임에 넣습니다.",
+    copy: "복사", copied: "주소를 복사했습니다",
     title: "Komo — 코딩 없이 만드는 비주얼 노벨",
     h1: "그림과 글만 있으면, 비주얼 노벨이 됩니다",
     lead: "Komo는 코딩을 하지 않는 사람을 위한 비주얼 노벨 제작 도구입니다. 그림을 레이어처럼 쌓아 화면을 만들고, 이야기는 한 줄씩 적습니다.",
@@ -364,6 +417,9 @@ const TEXT = {
     contact: "소식", maker: "제작·문의",
   },
   en: {
+    tools_nav: "Extras", tools_title: "Extras", tools_lead: "Tools that work with Komo. Pick the ones you need. More will be added over time.", tools_open: "Open",
+    tool_chat_name: "Chat Screen Editor", tool_chat_text: "Design a phone chat screen your way, then save it as a picture or put it in your Komo game.",
+    copy: "Copy", copied: "Address copied",
     title: "Komo — Make visual novels without code",
     h1: "With your art and your words, you have a visual novel",
     lead: "Komo is a visual novel maker for people who do not code. Build each screen by stacking pictures like layers, and write the story one line at a time.",
@@ -400,6 +456,9 @@ const TEXT = {
     contact: "News", maker: "Made by, contact",
   },
   ja: {
+    tools_nav: "追加機能", tools_title: "追加機能", tools_lead: "Komoと一緒に使えるツールです。必要なものを選んで使ってください。これから少しずつ増えていきます。", tools_open: "開く",
+    tool_chat_name: "チャット画面エディター", tool_chat_text: "スマホのチャット画面を好きなデザインで作り、画像で保存したり、Komoのゲームに入れたりできます。",
+    copy: "コピー", copied: "アドレスをコピーしました",
     title: "Komo — コードなしで作るビジュアルノベル",
     h1: "絵と文章があれば、\nビジュアルノベルになります",
     lead: "Komoは、コードを書かない人のためのビジュアルノベル制作ツールです。画像をレイヤーのように重ねて画面を作り、物語は一行ずつ書きます。",
@@ -456,37 +515,66 @@ function show(next) {
   document.querySelectorAll("[data-alt]").forEach(el => { el.alt = t[el.dataset.alt]; });
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   document.querySelectorAll("[data-download]").forEach(a => { a.href = LINKS.download; });
-  document.querySelectorAll("[data-chat]").forEach(a => { a.href = "/" + lang + "/chat/"; });
+  // 부가기능 카드
+  document.getElementById("tool_list").replaceChildren(...TOOLS.map(tool => {
+    const li = document.createElement("li"), a = document.createElement("a"), img = document.createElement("img"), body = document.createElement("div");
+    const fill = text => text.replaceAll("{lang}", lang);
+    a.href = fill(tool.href); img.src = fill(tool.image); img.alt = ""; img.loading = "lazy"; body.className = "body";
+    body.append(Object.assign(document.createElement("h3"), { textContent: t["tool_" + tool.id + "_name"] }), Object.assign(document.createElement("p"), { textContent: t["tool_" + tool.id + "_text"] }), Object.assign(document.createElement("span"), { className: "open", textContent: t.tools_open }));
+    a.append(img, body); li.append(a);
+    return li;
+  }));
   // 에디터 그림도 고른 언어의 것으로
   const shot = document.getElementById("shot");
   shot.setAttribute("aria-label", t.shot_alt);
   shot.poster = "/assets/editor-" + lang + ".png";
   shot.src = "/assets/promo-" + lang + ".mp4";
-  // 업데이트 기록: 버전마다 제목 줄과 바뀐 것들
-  document.getElementById("log_list").replaceChildren(...LOG.flatMap(entry => {
-    const dt = document.createElement("dt"), time = document.createElement("time"), dd = document.createElement("dd"), ul = document.createElement("ul");
+  // 업데이트 기록: 버전마다 접는 칸(가장 새 것만 펼쳐 둔다)
+  document.getElementById("log_list").replaceChildren(...LOG.map((entry, i) => {
+    const box = document.createElement("details"), head = document.createElement("summary"), time = document.createElement("time"), ul = document.createElement("ul");
+    box.open = i === 0;
     time.dateTime = entry.date;
     time.textContent = new Date(entry.date).toLocaleDateString(lang, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
-    dt.append("Komo " + entry.version, time);
+    head.append("Komo " + entry.version, time);
     ul.append(...entry[lang].map(line => Object.assign(document.createElement("li"), { textContent: line })));
-    dd.append(ul);
-    return [dt, dd];
+    box.append(head, ul);
+    return box;
   }));
   // 구매: X 계정으로 메시지를 받는다
   document.getElementById("buy").replaceChildren(link(LINKS.buy, t.buy, "button small"));
   const contact = document.getElementById("contact");
   contact.replaceChildren();
   if (LINKS.contact) contact.append(t.contact + " ", link(LINKS.contact, LINKS.contact.replace(/^https?:\/\//, "")));
+  // 메일 프로그램이 없는 사람을 위해 주소를 복사하는 단추
+  const mail = document.querySelector("footer a[href^='mailto:']");
+  document.querySelector(".copy")?.remove();
+  const copy = document.createElement("button");
+  copy.type = "button"; copy.className = "copy"; copy.textContent = t.copy;
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(mail.textContent); notify(t.copied); } catch (e) { notify(mail.textContent); }
+  });
+  mail.after(copy);
   setFold();
 }
 
+// 잠깐 떴다 사라지는 알림
+let toastTimer;
+function notify(text) {
+  const el = document.getElementById("toast");
+  el.textContent = text; el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 2000);
+}
+
 function setFold() {
-  const flat = stage.classList.contains("flat");
-  fold.textContent = TEXT[lang][flat ? "fold_open" : "fold_close"];
-  fold.setAttribute("aria-pressed", !flat);
+  fold.setAttribute("aria-checked", !stage.classList.contains("flat"));
 }
 
 fold.addEventListener("click", () => { stage.classList.toggle("flat"); setFold(); });
+// 스크롤하면 맨 위 줄 아래에 가는 선이 생긴다
+const bar = document.getElementById("bar");
+addEventListener("scroll", () => bar.classList.toggle("lifted", scrollY > 8), { passive: true });
+document.getElementById("shot").addEventListener("loadeddata", e => e.target.classList.add("ready"));
 document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => {
   try { localStorage.setItem("komo-lang", b.dataset.lang); } catch (e) {}
   location.href = "/" + b.dataset.lang + "/";
