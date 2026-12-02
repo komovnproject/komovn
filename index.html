@@ -341,7 +341,7 @@
 
 <footer>
   <div class="wrap cols">
-    <div>Komo 0.10.1 · <span data-t="maker"></span> <a href="mailto:komovnproject@gmail.com">komovnproject@gmail.com</a></div>
+    <div>Komo 0.10.11 · <span data-t="maker"></span> <a href="mailto:komovnproject@gmail.com">komovnproject@gmail.com</a></div>
     <div id="contact"></div>
   </div>
 </footer>
@@ -352,8 +352,8 @@
 <script>
 // ── 여기만 고치면 됩니다 ─────────────────────────────────────────────
 const LINKS = {
-  // 설치 파일의 주소. 새 버전을 내면 v0.10.1과 파일 이름의 숫자를 함께 바꾼다
-  download: "https://github.com/komovnproject/komovn/releases/download/v0.10.1/Komo-Setup-0.10.1.exe",
+  // 설치 파일의 주소. 새 버전을 내면 v0.10.11과 파일 이름의 숫자를 함께 바꾼다
+  download: "https://github.com/komovnproject/komovn/releases/download/v0.10.11/Komo-Setup-0.10.11.exe",
   buy: "https://x.com/KomoVN",        // 제품 키를 사려는 사람이 메시지(DM)를 보내는 X 계정
   contact: "https://x.com/KomoVN",                        // X(트위터) 계정 주소. 비워 두면 보이지 않습니다
 };
@@ -364,6 +364,10 @@ const TOOLS = [
 ];
 // 업데이트 기록. 새 버전을 내면 맨 위에 한 묶음을 더합니다(날짜는 연-월-일)
 const LOG = [
+  { version: "0.10.11", date: "2026-12-02",
+    ko: ["흐름 화면에서 선을 잡아 뺄 수 있습니다. 이어진 동그라미를 끌어 빈 곳에 놓으면 끊어집니다.", "상자 왼쪽의 들어오는 동그라미를 끌면 그 상자로 들어오던 선이 잡혀 나옵니다. 다른 상자에 놓으면 그리로 옮겨집니다."],
+    en: ["You can now pull lines off in the Flow view. Drag a connected dot and drop it on empty space to disconnect.", "Drag the dot on the left of a box to pick up a line coming into it. Drop it on another box to move the line there."],
+    ja: ["流れ画面で線を引き抜けるようになりました。つながっている丸をドラッグして何もない所に置くと切れます。", "箱の左の丸をドラッグすると、その箱に入っていた線をつかめます。別の箱に置くとそちらに移ります。"] },
   { version: "0.10.1", date: "2026-12-02",
     ko: ["흐름 화면에서 선을 끄는 동안, 놓으면 이어질 상자가 밝게 표시됩니다. 전에는 어디에 놓아야 이어지는지 알기 어려웠습니다."],
     en: ["In the Flow view, the box a line will connect to now lights up while you drag. Before, it was hard to tell where to drop the line."],
@@ -397,7 +401,7 @@ const TEXT = {
     title: "Komo — 코딩 없이 만드는 비주얼 노벨",
     h1: "그림과 글만 있으면, 비주얼 노벨이 됩니다",
     lead: "Komo는 코딩을 하지 않는 사람을 위한 비주얼 노벨 제작 도구입니다. 그림을 레이어처럼 쌓아 화면을 만들고, 이야기는 한 줄씩 적습니다.",
-    download: "Komo 0.10.1 내려받기", download_short: "내려받기", chat_link: "챗 화면 에디터", download_note: "Windows 10·11 · 42MB · 무료",
+    download: "Komo 0.10.11 내려받기", download_short: "내려받기", chat_link: "챗 화면 에디터", download_note: "Windows 10·11 · 42MB · 무료",
     layer_back: "배경", layer_person: "캐릭터", layer_box: "대사창", who: "코모", says: "화면은 이렇게 레이어를 쌓아서 만들어요.",
     fold_open: "레이어로 펼쳐 보기", fold_close: "한 화면으로 겹쳐 보기", stage_note: "게임 화면은 레이어 세 장을 겹친 것입니다.",
     steps_title: "만드는 순서",
@@ -436,7 +440,7 @@ const TEXT = {
     title: "Komo — Make visual novels without code",
     h1: "With your art and your words, you have a visual novel",
     lead: "Komo is a visual novel maker for people who do not code. Build each screen by stacking pictures like layers, and write the story one line at a time.",
-    download: "Download Komo 0.10.1", download_short: "Download", chat_link: "Chat Screen Editor", download_note: "Windows 10 and 11, 42 MB, free",
+    download: "Download Komo 0.10.11", download_short: "Download", chat_link: "Chat Screen Editor", download_note: "Windows 10 and 11, 42 MB, free",
     layer_back: "Background", layer_person: "Character", layer_box: "Dialogue box", who: "Komo", says: "A screen is made by stacking layers like this.",
     fold_open: "Pull the layers apart", fold_close: "Stack them into one screen", stage_note: "A game screen is three layers placed on top of each other.",
     steps_title: "How you make one",
@@ -475,7 +479,7 @@ const TEXT = {
     title: "Komo — コードなしで作るビジュアルノベル",
     h1: "絵と文章があれば、\nビジュアルノベルになります",
     lead: "Komoは、コードを書かない人のためのビジュアルノベル制作ツールです。画像をレイヤーのように重ねて画面を作り、物語は一行ずつ書きます。",
-    download: "Komo 0.10.1 をダウンロード", download_short: "ダウンロード", chat_link: "チャット画面エディター", download_note: "Windows 10・11、42MB、無料",
+    download: "Komo 0.10.11 をダウンロード", download_short: "ダウンロード", chat_link: "チャット画面エディター", download_note: "Windows 10・11、42MB、無料",
     layer_back: "背景", layer_person: "キャラクター", layer_box: "セリフ枠", who: "コモ", says: "画面は、こうしてレイヤーを重ねて作ります。",
     fold_open: "レイヤーに分けて見る", fold_close: "一枚の画面に重ねる", stage_note: "ゲーム画面は、三枚のレイヤーを重ねたものです。",
     steps_title: "作る順番",
