@@ -62,8 +62,6 @@
   .x { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; margin: 0 auto 0 -8px; }
   .x:hover { background: var(--wash); box-shadow: inset 0 0 0 1px var(--line); }
   .brand img { width: 34px; height: 34px; border-radius: 8px; }
-  .tool { font-size: 15px; text-decoration: none; padding: 6px 10px; border-radius: 6px; }
-  .tool:hover { background: var(--wash); box-shadow: inset 0 0 0 1px var(--line); }
   .langs { display: flex; gap: 2px; }
   .langs button { font: inherit; font-size: 15px; background: none; border: 0; padding: 6px 10px; border-radius: 6px; color: var(--quiet); cursor: pointer; }
   .langs button[aria-pressed="true"] { color: var(--ink); background: var(--wash); box-shadow: inset 0 0 0 1px var(--line); }
@@ -129,6 +127,20 @@
   .inside div { display: grid; grid-template-columns: 9.5em 1fr; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--line); }
   .inside dt { font-weight: 700; }
   .inside dd { margin: 0; color: #b9c8da; }
+
+  /* 목차: 오른쪽 가장자리(스크롤 막대 옆)에 마우스를 대면 나타나고, 지금 보는 구역에 표시가 있다 */
+  /* 폭: 내용 오른쪽 빈 자리의 절반(좁은 화면에서도 26px은 된다) */
+  .toc-zone { position: fixed; top: 0; right: 0; bottom: 0; width: max(26px, calc((100vw - 1120px) / 4)); z-index: 15; }
+  .toc { position: fixed; right: 18px; top: 50%; z-index: 16; translate: 14px -50%; opacity: 0; pointer-events: none; transition: opacity .2s, translate .2s;
+    background: rgba(17, 27, 43, .96); backdrop-filter: blur(8px); border-radius: 18px; padding: 10px; box-shadow: inset 0 0 0 1px var(--line), 0 24px 50px -20px #000; }
+  .toc-zone:hover + .toc, .toc:hover, .toc:focus-within { opacity: 1; translate: 0 -50%; pointer-events: auto; }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; border-radius: 10px; font-size: 15px; text-decoration: none; color: var(--quiet); white-space: nowrap; }
+  .toc a::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #3a4a62; flex: none; }
+  .toc a:hover { background: var(--wash); color: var(--ink); }
+  .toc a[aria-current="true"] { color: var(--ink); font-weight: 700; }
+  .toc a[aria-current="true"]::before { background: var(--blue); box-shadow: 0 0 0 3px rgba(74, 160, 255, .25); }
+  @media (hover: none), (max-width: 860px) { .toc, .toc-zone { display: none; } }
 
   /* 부가기능: 고르는 카드 목록. 도구가 늘면 카드가 한 장씩 늘어난다 */
   .tools { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
@@ -198,7 +210,7 @@
     .plans th, .plans td { padding: 12px 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .stack, .layer, .tag, .switch i, .switch i::after, .toast, .log summary::after, .tools a { transition: none; }
+    .stack, .layer, .tag, .switch i, .switch i::after, .toast, .log summary::after, .tools a, .toc { transition: none; }
     .shot video { animation: none; }
     html { scroll-behavior: auto; }
   }
@@ -208,7 +220,6 @@
 <header class="bar" id="bar"><div class="wrap top">
   <a class="brand" href="#">Komo</a>
   <a class="x" href="https://x.com/KomoVN" target="_blank" rel="noopener" aria-label="X @KomoVN" title="X @KomoVN"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-  <a class="tool" href="#tools" data-t="tools_nav"></a>
   <div class="langs" role="group" aria-label="Language">
     <button type="button" data-lang="ko">한국어</button>
     <button type="button" data-lang="en">English</button>
@@ -242,7 +253,7 @@
     </div>
   </div>
 
-  <section class="ruled">
+  <section class="ruled" id="how">
     <div class="wrap">
       <h2 data-t="steps_title"></h2>
       <ol class="steps">
@@ -257,7 +268,7 @@
     </div>
   </section>
 
-  <section class="ruled">
+  <section class="ruled" id="inside">
     <div class="wrap">
       <h2 data-t="inside_title"></h2>
       <dl class="inside">
@@ -335,6 +346,8 @@
   </div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toc-zone" aria-hidden="true"></div>
+<nav class="toc" aria-label="Contents"><ol id="toc_list"></ol></nav>
 
 <script>
 // ── 여기만 고치면 됩니다 ─────────────────────────────────────────────
@@ -378,7 +391,7 @@ const LOG = [
 
 const TEXT = {
   ko: {
-    tools_nav: "부가기능", tools_title: "부가기능", tools_lead: "Komo와 함께 쓰는 도구입니다. 필요한 것을 골라 쓰세요. 앞으로 하나씩 더해집니다.", tools_open: "열기",
+    tools_title: "부가기능", tools_lead: "Komo와 함께 쓰는 도구입니다. 필요한 것을 골라 쓰세요. 앞으로 하나씩 더해집니다.", tools_open: "열기",
     tool_chat_name: "챗 화면 에디터", tool_chat_text: "휴대폰 채팅 화면을 원하는 디자인으로 만들어 그림으로 저장하거나 Komo 게임에 넣습니다.",
     copy: "복사", copied: "주소를 복사했습니다",
     title: "Komo — 코딩 없이 만드는 비주얼 노벨",
@@ -417,7 +430,7 @@ const TEXT = {
     contact: "소식", maker: "제작·문의",
   },
   en: {
-    tools_nav: "Extras", tools_title: "Extras", tools_lead: "Tools that work with Komo. Pick the ones you need. More will be added over time.", tools_open: "Open",
+    tools_title: "Extras", tools_lead: "Tools that work with Komo. Pick the ones you need. More will be added over time.", tools_open: "Open",
     tool_chat_name: "Chat Screen Editor", tool_chat_text: "Design a phone chat screen your way, then save it as a picture or put it in your Komo game.",
     copy: "Copy", copied: "Address copied",
     title: "Komo — Make visual novels without code",
@@ -456,7 +469,7 @@ const TEXT = {
     contact: "News", maker: "Made by, contact",
   },
   ja: {
-    tools_nav: "追加機能", tools_title: "追加機能", tools_lead: "Komoと一緒に使えるツールです。必要なものを選んで使ってください。これから少しずつ増えていきます。", tools_open: "開く",
+    tools_title: "追加機能", tools_lead: "Komoと一緒に使えるツールです。必要なものを選んで使ってください。これから少しずつ増えていきます。", tools_open: "開く",
     tool_chat_name: "チャット画面エディター", tool_chat_text: "スマホのチャット画面を好きなデザインで作り、画像で保存したり、Komoのゲームに入れたりできます。",
     copy: "コピー", copied: "アドレスをコピーしました",
     title: "Komo — コードなしで作るビジュアルノベル",
@@ -515,6 +528,13 @@ function show(next) {
   document.querySelectorAll("[data-alt]").forEach(el => { el.alt = t[el.dataset.alt]; });
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   document.querySelectorAll("[data-download]").forEach(a => { a.href = LINKS.download; });
+  // 목차: 구역의 제목을 그대로 쓴다
+  const parts = [["how", "steps_title"], ["inside", "inside_title"], ["tools", "tools_title"], ["price", "plans_title"], ["install", "install_title"], ["log", "log_title"]];
+  document.getElementById("toc_list").replaceChildren(...parts.map(([id, key]) => {
+    const li = document.createElement("li"), a = document.createElement("a");
+    a.href = "#" + id; a.dataset.part = id; a.textContent = t[key]; li.append(a);
+    return li;
+  }));
   // 부가기능 카드
   document.getElementById("tool_list").replaceChildren(...TOOLS.map(tool => {
     const li = document.createElement("li"), a = document.createElement("a"), img = document.createElement("img"), body = document.createElement("div");
@@ -574,6 +594,11 @@ fold.addEventListener("click", () => { stage.classList.toggle("flat"); setFold()
 // 스크롤하면 맨 위 줄 아래에 가는 선이 생긴다
 const bar = document.getElementById("bar");
 addEventListener("scroll", () => bar.classList.toggle("lifted", scrollY > 8), { passive: true });
+// 지금 화면 가운데에 있는 구역을 목차에 표시한다
+const here_part = new IntersectionObserver(list => list.forEach(e => {
+  if (e.isIntersecting) document.querySelectorAll(".toc a").forEach(a => a.setAttribute("aria-current", a.dataset.part === e.target.id));
+}), { rootMargin: "-40% 0px -55% 0px" });
+document.querySelectorAll("main > section[id]").forEach(el => here_part.observe(el));
 document.getElementById("shot").addEventListener("loadeddata", e => e.target.classList.add("ready"));
 document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => {
   try { localStorage.setItem("komo-lang", b.dataset.lang); } catch (e) {}
